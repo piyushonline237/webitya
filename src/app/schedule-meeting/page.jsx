@@ -119,40 +119,75 @@ export default function ScheduleMeeting() {
 
     // Initialize Razorpay
     const options = {
-      key: "rzp_live_R6NNxjOWTpFlM1",
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_R6NNxjOWTpFlM1",
       amount: order.amount,
       currency: order.currency,
       name: "Webitya",
       description: "Meeting Schedule Payment",
       order_id: order.id,
       handler: async (response) => {
-        // Verify payment
-        const verifyResponse = await fetch("/api/verify-razorpay-payment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-            userDetails: formData,
-            paymentDetails: {
+        try {
+          console.log("[v0] Meeting payment response:", response)
+
+          // Verify payment
+          const verifyResponse = await fetch("/api/verify-razorpay-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              userDetails: formData,
+              paymentDetails: {
+                amount: 50,
+                currency: "INR",
+                service: "Meeting Schedule",
+                meetingDate: `${formData.selectedDate?.toDateString()} at ${formData.selectedTime}`,
+              },
+            }),
+          })
+
+          const result = await verifyResponse.json()
+          console.log("[v0] Meeting verification result:", result)
+
+          if (result.success && result.verified) {
+            // Store receipt data
+            const receiptData = {
+              payment_id: response.razorpay_payment_id,
+              order_id: response.razorpay_order_id,
+              type: "meeting",
               amount: 50,
               currency: "INR",
               service: "Meeting Schedule",
+              customerName: formData.name,
+              customerEmail: formData.email,
+              customerPhone: formData.phone,
+              paymentMethod: "Razorpay",
               meetingDate: `${formData.selectedDate?.toDateString()} at ${formData.selectedTime}`,
-            },
-          }),
-        })
+              timestamp: new Date().toISOString(),
+            }
 
-        const result = await verifyResponse.json()
-        if (result.success) {
-          window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=meeting`
+            localStorage.setItem("receiptData", JSON.stringify(receiptData))
+
+            window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=meeting&amount=50&currency=INR`
+          } else {
+            throw new Error(result.error || "Payment verification failed")
+          }
+        } catch (error) {
+          console.error("[v0] Meeting payment verification error:", error)
+          alert("Payment verification failed. Please contact support.")
         }
       },
       prefill: {
         name: formData.name,
         email: formData.email,
         contact: formData.phone,
+      },
+      modal: {
+        ondismiss: () => {
+          console.log("[v0] Meeting payment modal dismissed")
+          setIsLoading(false)
+        },
       },
     }
 

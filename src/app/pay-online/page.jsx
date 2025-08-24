@@ -156,7 +156,7 @@ export default function PayOnline() {
     const { order } = await orderResponse.json()
 
     const options = {
-      key: "rzp_live_R6NNxjOWTpFlM1",
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_R6NNxjOWTpFlM1",
       amount: order.amount,
       currency: order.currency,
       name: "Webitya",
@@ -186,6 +186,8 @@ export default function PayOnline() {
           console.log("[v0] Verification response status:", verifyResponse.status)
 
           if (!verifyResponse.ok) {
+            const errorText = await verifyResponse.text()
+            console.error("[v0] Verification response error:", errorText)
             throw new Error(`Verification failed with status: ${verifyResponse.status}`)
           }
 
