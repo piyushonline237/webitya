@@ -13,12 +13,13 @@ export const createRazorpayOrder = async (amount, currency = "INR", receipt) => 
     key_secret: razorpayConfig.key_secret,
   })
 
-  const options = {
-    amount: amount * 100, // amount in smallest currency unit
-    currency,
-    receipt,
-    payment_capture: 1,
-  }
+ const options = {
+  amount: amount * 100, // ₹1 → 100 paise
+  currency,
+  receipt,
+  payment_capture: 1,
+}
+
 
   try {
     const order = await razorpay.orders.create(options)
