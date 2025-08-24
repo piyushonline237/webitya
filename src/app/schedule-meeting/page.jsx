@@ -118,7 +118,7 @@ export default function ScheduleMeeting() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: 50, // ₹50 in paise
+          amount: 1, // ₹50 in paise
           currency: "INR",
           receipt: `meeting_${Date.now()}`,
         }),
@@ -151,7 +151,7 @@ export default function ScheduleMeeting() {
                 razorpay_signature: response.razorpay_signature,
                 userDetails: formData,
                 paymentDetails: {
-                  amount: 50,
+                  amount: 1,
                   currency: "INR",
                   service: "Meeting Schedule",
                   meetingDate: `${formData.selectedDate?.toDateString()} at ${formData.selectedTime}`,
@@ -171,7 +171,7 @@ export default function ScheduleMeeting() {
                 payment_id: response.razorpay_payment_id,
                 order_id: response.razorpay_order_id,
                 type: "meeting",
-                amount: 50,
+                amount: 1,
                 currency: "INR",
                 service: "Meeting Schedule",
                 customerName: formData.name,
@@ -227,7 +227,7 @@ export default function ScheduleMeeting() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: 10, // $10 USD
+          amount: 1, // $10 USD
           currency: "USD",
         }),
       })
@@ -558,7 +558,7 @@ export default function ScheduleMeeting() {
                           <SiRazorpay className="w-8 h-8" />
                           <div className="text-center">
                             <p className="font-semibold">Razorpay</p>
-                            <p className="text-sm opacity-80">₹50 INR</p>
+                            {/* <p className="text-sm opacity-80">₹50 INR</p> */}
                           </div>
                         </button>
 
@@ -573,7 +573,7 @@ export default function ScheduleMeeting() {
                           <FaPaypal className="w-8 h-8" />
                           <div className="text-center">
                             <p className="font-semibold">PayPal</p>
-                            <p className="text-sm opacity-80">$10 USD</p>
+                            {/* <p className="text-sm opacity-80">$10 USD</p> */}
                           </div>
                         </button>
                       </div>
