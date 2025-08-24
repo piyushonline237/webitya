@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { CreditCard, DollarSign, IndianRupee, CheckCircle } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
+import Footer from "@/components/FooterEl"
 
 const predefinedServices = [
   { id: "web-development", name: "Web Development", priceINR: 25000, priceUSD: 300 },
@@ -270,6 +271,7 @@ export default function PayOnline() {
   }
 
   return (
+ <>
     <div className="min-h-screen bg-gray-50 py-6 px-4">
       {notification && (
         <div className="fixed top-4 right-4 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
@@ -526,5 +528,7 @@ export default function PayOnline() {
         </div>
       </div>
     </div>
+    <Footer/>
+ </>
   )
 }

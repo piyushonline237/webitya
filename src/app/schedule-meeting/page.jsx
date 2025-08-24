@@ -5,6 +5,7 @@ import Script from "next/script"
 import { CheckCircle, User, CalendarIcon, CreditCard, ArrowLeft, ArrowRight } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
+import Footer from "@/components/FooterEl"
 
 const countries = [
   "United States",
@@ -117,7 +118,7 @@ export default function ScheduleMeeting() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: 5000, // ₹50 in paise
+          amount: 50, // ₹50 in paise
           currency: "INR",
           receipt: `meeting_${Date.now()}`,
         }),
@@ -279,6 +280,8 @@ export default function ScheduleMeeting() {
   )
 
   return (
+ <>
+ 
     <>
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
@@ -604,6 +607,8 @@ export default function ScheduleMeeting() {
           </div>
         </div>
       </div>
+      <Footer/>
     </>
+ </>
   )
 }
