@@ -36,7 +36,7 @@ export default function PayOnline() {
   }, [formData.selectedService])
 
   const currentPrice = useMemo(() => {
-    if (!selectedService) return { amount: 0, currency: "INR" }
+    if (!formData.selectedService) return { amount: 0, currency: "INR" }
 
     if (formData.selectedService === "custom") {
       const amount = Number.parseFloat(formData.customAmount) || 0
@@ -46,11 +46,14 @@ export default function PayOnline() {
       }
     }
 
+    const service = predefinedServices.find((s) => s.id === formData.selectedService)
+    if (!service) return { amount: 0, currency: "INR" }
+
     return {
-      amount: formData.paymentMethod === "paypal" ? selectedService.priceUSD : selectedService.priceINR,
+      amount: formData.paymentMethod === "paypal" ? service.priceUSD : service.priceINR,
       currency: formData.paymentMethod === "paypal" ? "USD" : "INR",
     }
-  }, [selectedService, formData.selectedService, formData.customAmount, formData.paymentMethod])
+  }, [formData.selectedService, formData.customAmount, formData.paymentMethod])
 
   const isFormValid = useMemo(() => {
     if (!formData.name.trim()) return false
@@ -461,7 +464,11 @@ export default function PayOnline() {
               {formData.selectedService ? (
                 <div className="space-y-4">
                   <div>
-                    <p className="font-medium text-gray-800">{selectedService?.name || formData.customServiceName}</p>
+                    <p className="font-medium text-gray-800">
+                      {formData.selectedService === "custom"
+                        ? formData.customServiceName || "Custom Service"
+                        : predefinedServices.find((s) => s.id === formData.selectedService)?.name || "Selected Service"}
+                    </p>
                     {formData.selectedService === "custom" && formData.customServiceDescription && (
                       <p className="text-sm text-gray-600 mt-1 p-2 bg-gray-50 rounded">
                         {formData.customServiceDescription}
