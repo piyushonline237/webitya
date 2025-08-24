@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { verifyRazorpayPayment } from "@/lib/razorpay"
 import { sendPaymentConfirmationEmail, sendAdminNotificationEmail } from "@/lib/email"
 
-export const runtime = "nodejs" // ensure Node.js runtime
+export const runtime = "nodejs"
 
 export async function POST(request) {
   try {
@@ -10,48 +10,51 @@ export async function POST(request) {
       await request.json()
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      console.error("[v0] Missing required payment parameters")
-      return NextResponse.json({ success: false, error: "Missing payment parameters" }, { status: 400 })
+      return NextResponse.json(
+        { success: false, error: "Missing payment parameters" },
+        { status: 400 }
+      )
     }
 
-    console.log("[v0] Verifying payment:", { razorpay_order_id, razorpay_payment_id })
-
-    const isValid = await verifyRazorpayPayment( // 🔑 added await
+    const isValid = verifyRazorpayPayment(
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature
     )
 
-    console.log("[v0] Payment verification result:", isValid)
+    if (!isValid) {
+      return NextResponse.json(
+        { success: false, verified: false, error: "Invalid payment signature" },
+        { status: 400 }
+      )
+    }
 
-    if (isValid) {
-      try {
-        if (userDetails?.email) {
-          await sendPaymentConfirmationEmail(userDetails.email, {
-            ...paymentDetails,
-            paymentId: razorpay_payment_id,
-            name: userDetails?.name ?? "Customer",
-          })
-        }
-
-        await sendAdminNotificationEmail({
-          ...userDetails,
+    // Send emails (optional)
+    try {
+      if (userDetails?.email) {
+        await sendPaymentConfirmationEmail(userDetails.email, {
           ...paymentDetails,
-          paymentMethod: "Razorpay",
+          paymentId: razorpay_payment_id,
+          name: userDetails?.name ?? "Customer",
         })
-
-        console.log("[v0] Emails sent successfully")
-      } catch (emailError) {
-        console.error("[v0] Email sending failed:", emailError)
       }
 
-      return NextResponse.json({ success: true, verified: true })
-    } else {
-      console.error("[v0] Payment signature verification failed")
-      return NextResponse.json({ success: false, verified: false, error: "Invalid signature" })
+      await sendAdminNotificationEmail({
+        ...userDetails,
+        ...paymentDetails,
+        paymentMethod: "Razorpay",
+      })
+    } catch (emailError) {
+      console.error("[API] ⚠️ Email sending failed:", emailError)
+      // don’t block success if emails fail
     }
+
+    return NextResponse.json({ success: true, verified: true })
   } catch (error) {
-    console.error("[v0] Payment verification error:", error)
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+    console.error("[API] ❌ Payment verification error:", error)
+    return NextResponse.json(
+      { success: false, error: error.message || "Verification failed" },
+      { status: 500 }
+    )
   }
 }
