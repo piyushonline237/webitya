@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { CreditCard, DollarSign, IndianRupee, CheckCircle } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
@@ -30,6 +30,42 @@ export default function PayOnline() {
   const [errors, setErrors] = useState({})
   const [notification, setNotification] = useState("")
   const [razorpayLoaded, setRazorpayLoaded] = useState(false)
+
+  const selectedService = useMemo(() => {
+    return predefinedServices.find((service) => service.id === formData.selectedService) || null
+  }, [formData.selectedService])
+
+  const currentPrice = useMemo(() => {
+    if (!selectedService) return { amount: 0, currency: "INR" }
+
+    if (formData.selectedService === "custom") {
+      const amount = Number.parseFloat(formData.customAmount) || 0
+      return {
+        amount: amount,
+        currency: formData.paymentMethod === "paypal" ? "USD" : "INR",
+      }
+    }
+
+    return {
+      amount: formData.paymentMethod === "paypal" ? selectedService.priceUSD : selectedService.priceINR,
+      currency: formData.paymentMethod === "paypal" ? "USD" : "INR",
+    }
+  }, [selectedService, formData.selectedService, formData.customAmount, formData.paymentMethod])
+
+  const isFormValid = useMemo(() => {
+    if (!formData.name.trim()) return false
+    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) return false
+    if (!formData.phone.trim() || !/^\d{10,}$/.test(formData.phone.replace(/\D/g, ""))) return false
+    if (!formData.selectedService) return false
+    if (!formData.paymentMethod) return false
+
+    if (formData.selectedService === "custom") {
+      if (!formData.customServiceName.trim()) return false
+      if (!formData.customAmount || Number.parseFloat(formData.customAmount) <= 0) return false
+    }
+
+    return true
+  }, [formData])
 
   useEffect(() => {
     const script = document.createElement("script")
@@ -80,27 +116,6 @@ export default function PayOnline() {
     return Object.keys(newErrors).length === 0
   }
 
-  const getSelectedService = () => {
-    return predefinedServices.find((service) => service.id === formData.selectedService)
-  }
-
-  const getCurrentPrice = () => {
-    const service = getSelectedService()
-    if (!service) return { amount: 0, currency: "INR" }
-
-    if (formData.selectedService === "custom") {
-      return {
-        amount: Number.parseFloat(formData.customAmount) || 0,
-        currency: formData.paymentMethod === "paypal" ? "USD" : "INR",
-      }
-    }
-
-    return {
-      amount: formData.paymentMethod === "paypal" ? service.priceUSD : service.priceINR,
-      currency: formData.paymentMethod === "paypal" ? "USD" : "INR",
-    }
-  }
-
   const handlePayment = async () => {
     if (!validateForm()) {
       setNotification("Please fill all required fields")
@@ -113,27 +128,27 @@ export default function PayOnline() {
     }
 
     setIsLoading(true)
-    const priceData = getCurrentPrice()
 
     try {
       if (formData.paymentMethod === "razorpay") {
-        await handleRazorpayPayment(priceData)
+        await handleRazorpayPayment()
       } else {
-        await handlePayPalPayment(priceData)
+        await handlePayPalPayment()
       }
     } catch (error) {
+      console.error("Payment error:", error)
       setNotification("Payment failed. Please try again")
       setIsLoading(false)
     }
   }
 
-  const handleRazorpayPayment = async (priceData) => {
+  const handleRazorpayPayment = async () => {
     const orderResponse = await fetch("/api/create-razorpay-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: priceData.amount,
-        currency: priceData.currency,
+        amount: currentPrice.amount,
+        currency: currentPrice.currency,
         receipt: `payment_${Date.now()}`,
       }),
     })
@@ -145,7 +160,7 @@ export default function PayOnline() {
       amount: order.amount,
       currency: order.currency,
       name: "Webitya",
-      description: getSelectedService()?.name || formData.customServiceName,
+      description: selectedService?.name || formData.customServiceName,
       order_id: order.id,
       handler: async (response) => {
         const verifyResponse = await fetch("/api/verify-razorpay-payment", {
@@ -157,9 +172,9 @@ export default function PayOnline() {
             razorpay_signature: response.razorpay_signature,
             userDetails: formData,
             paymentDetails: {
-              amount: priceData.amount,
-              currency: priceData.currency,
-              service: getSelectedService()?.name || formData.customServiceName,
+              amount: currentPrice.amount,
+              currency: currentPrice.currency,
+              service: selectedService?.name || formData.customServiceName,
               customService: formData.selectedService === "custom" ? formData.customServiceDescription : null,
             },
           }),
@@ -169,7 +184,7 @@ export default function PayOnline() {
         if (result.success) {
           setNotification("Payment successful!")
           setTimeout(() => {
-            window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${priceData.amount}&currency=${priceData.currency}`
+            window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${currentPrice.amount}&currency=${currentPrice.currency}`
           }, 1500)
         }
       },
@@ -190,20 +205,20 @@ export default function PayOnline() {
     rzp.open()
   }
 
-  const handlePayPalPayment = async (priceData) => {
+  const handlePayPalPayment = async () => {
     const orderResponse = await fetch("/api/create-paypal-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: priceData.amount,
-        currency: priceData.currency,
+        amount: currentPrice.amount,
+        currency: currentPrice.currency,
       }),
     })
 
     const { order } = await orderResponse.json()
 
     localStorage.setItem("paymentFormData", JSON.stringify(formData))
-    localStorage.setItem("paymentDetails", JSON.stringify(priceData))
+    localStorage.setItem("paymentDetails", JSON.stringify(currentPrice))
 
     setNotification("Redirecting to PayPal...")
     setTimeout(() => {
@@ -299,7 +314,6 @@ export default function PayOnline() {
                 </select>
                 {errors.selectedService && <p className="text-red-500 text-xs mt-1">{errors.selectedService}</p>}
 
-                {/* Custom Service Fields */}
                 {formData.selectedService === "custom" && (
                   <div className="mt-4 p-4 bg-gray-50 rounded-md space-y-4">
                     <div>
@@ -407,9 +421,7 @@ export default function PayOnline() {
               {formData.selectedService ? (
                 <div className="space-y-4">
                   <div>
-                    <p className="font-medium text-gray-800">
-                      {getSelectedService()?.name || formData.customServiceName}
-                    </p>
+                    <p className="font-medium text-gray-800">{selectedService?.name || formData.customServiceName}</p>
                     {formData.selectedService === "custom" && formData.customServiceDescription && (
                       <p className="text-sm text-gray-600 mt-1 p-2 bg-gray-50 rounded">
                         {formData.customServiceDescription}
@@ -422,21 +434,21 @@ export default function PayOnline() {
                       <p className="font-semibold text-gray-800">Total</p>
                       {formData.paymentMethod && (
                         <p className="text-2xl font-bold text-gray-800">
-                          {getCurrentPrice().currency === "USD" ? "$" : "₹"}
-                          {getCurrentPrice().amount.toLocaleString()}
+                          {currentPrice.currency === "USD" ? "$" : "₹"}
+                          {currentPrice.amount.toLocaleString()}
                         </p>
                       )}
                     </div>
                     {formData.paymentMethod && (
                       <p className="text-sm text-gray-600 text-right">
-                        {getCurrentPrice().currency === "USD" ? "US Dollars" : "Indian Rupees"}
+                        {currentPrice.currency === "USD" ? "US Dollars" : "Indian Rupees"}
                       </p>
                     )}
                   </div>
 
                   <button
                     onClick={handlePayment}
-                    disabled={!validateForm() || isLoading}
+                    disabled={!isFormValid || isLoading}
                     className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-3 px-4 rounded-md font-medium transition-colors"
                   >
                     {isLoading ? (
@@ -445,7 +457,7 @@ export default function PayOnline() {
                         Processing...
                       </div>
                     ) : (
-                      `Pay ${getCurrentPrice().currency === "USD" ? "$" : "₹"}${getCurrentPrice().amount.toLocaleString()}`
+                      `Pay ${currentPrice.currency === "USD" ? "$" : "₹"}${currentPrice.amount.toLocaleString()}`
                     )}
                   </button>
 
