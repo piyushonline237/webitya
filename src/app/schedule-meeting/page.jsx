@@ -118,7 +118,7 @@ export default function ScheduleMeeting() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: 1, // ₹50 in paise
+          amount: 100, // ₹50 in paise
           currency: "INR",
           receipt: `meeting_${Date.now()}`,
         }),
