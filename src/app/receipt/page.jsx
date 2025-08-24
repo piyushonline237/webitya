@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { CheckCircle, Download, Mail, Calendar, FileText, Share2 } from "lucide-react"
 import jsPDF from "jspdf"
 
@@ -289,71 +286,71 @@ export default function Receipt() {
 
   if (!receiptData) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading receipt...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-800 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading receipt...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4">
+    <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="w-10 h-10 text-green-600" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground mb-2">Payment Successful!</h1>
-          <p className="text-lg text-muted-foreground">Your payment has been processed successfully</p>
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">Payment Successful!</h1>
+          <p className="text-lg text-gray-600">Your payment has been processed successfully</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Receipt */}
           <div className="lg:col-span-2">
-            <Card className="shadow-lg border-0 bg-card">
-              <CardHeader className="text-center pb-6">
+            <div className="bg-white rounded-lg shadow-lg border-0">
+              <div className="text-center p-6 border-b border-gray-200">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <CardTitle className="text-2xl text-foreground">Payment Receipt</CardTitle>
-                    <p className="text-sm text-muted-foreground mt-1">Receipt ID: {receiptData.receiptId}</p>
+                    <h2 className="text-2xl font-semibold text-gray-800">Payment Receipt</h2>
+                    <p className="text-sm text-gray-600 mt-1">Receipt ID: {receiptData.receiptId}</p>
                   </div>
-                  <Badge variant="secondary" className="bg-green-100 text-green-800 px-3 py-1">
+                  <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
                     {receiptData.status}
-                  </Badge>
+                  </span>
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-8">
+              </div>
+              <div className="p-6 space-y-8">
                 {/* Customer Information */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
-                    <FileText className="w-5 h-5 mr-2 text-accent" />
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <FileText className="w-5 h-5 mr-2 text-purple-600" />
                     Customer Information
                   </h3>
-                  <div className="bg-muted rounded-lg p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-gray-100 rounded-lg p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Name</p>
-                      <p className="text-foreground font-semibold">{receiptData.customerName}</p>
+                      <p className="text-sm font-medium text-gray-600">Name</p>
+                      <p className="text-gray-800 font-semibold">{receiptData.customerName}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Email</p>
-                      <p className="text-foreground font-semibold">{receiptData.customerEmail}</p>
+                      <p className="text-sm font-medium text-gray-600">Email</p>
+                      <p className="text-gray-800 font-semibold">{receiptData.customerEmail}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Phone</p>
-                      <p className="text-foreground font-semibold">{receiptData.customerPhone}</p>
+                      <p className="text-sm font-medium text-gray-600">Phone</p>
+                      <p className="text-gray-800 font-semibold">{receiptData.customerPhone}</p>
                     </div>
                     {receiptData.company && (
                       <div>
-                        <p className="text-sm font-medium text-muted-foreground">Company</p>
-                        <p className="text-foreground font-semibold">{receiptData.company}</p>
+                        <p className="text-sm font-medium text-gray-600">Company</p>
+                        <p className="text-gray-800 font-semibold">{receiptData.company}</p>
                       </div>
                     )}
                     {receiptData.country && (
                       <div>
-                        <p className="text-sm font-medium text-muted-foreground">Country</p>
-                        <p className="text-foreground font-semibold">{receiptData.country}</p>
+                        <p className="text-sm font-medium text-gray-600">Country</p>
+                        <p className="text-gray-800 font-semibold">{receiptData.country}</p>
                       </div>
                     )}
                   </div>
@@ -361,31 +358,31 @@ export default function Receipt() {
 
                 {/* Service Details */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Service Details</h3>
-                  <div className="bg-accent/10 rounded-lg p-4">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Service Details</h3>
+                  <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm font-medium text-muted-foreground">Service</p>
-                        <p className="text-foreground font-semibold">{receiptData.service}</p>
+                        <p className="text-sm font-medium text-gray-600">Service</p>
+                        <p className="text-gray-800 font-semibold">{receiptData.service}</p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-muted-foreground">Payment Method</p>
-                        <p className="text-foreground font-semibold capitalize">{receiptData.paymentMethod}</p>
+                        <p className="text-sm font-medium text-gray-600">Payment Method</p>
+                        <p className="text-gray-800 font-semibold capitalize">{receiptData.paymentMethod}</p>
                       </div>
                     </div>
                     {receiptData.customServiceDescription && (
                       <div className="mt-4">
-                        <p className="text-sm font-medium text-muted-foreground">Description</p>
-                        <p className="text-foreground">{receiptData.customServiceDescription}</p>
+                        <p className="text-sm font-medium text-gray-600">Description</p>
+                        <p className="text-gray-800">{receiptData.customServiceDescription}</p>
                       </div>
                     )}
                     {receiptData.meetingDate && (
-                      <div className="mt-4 bg-accent/20 p-3 rounded-lg">
+                      <div className="mt-4 bg-purple-100 p-3 rounded-lg border border-purple-300">
                         <div className="flex items-center space-x-2">
-                          <Calendar className="w-5 h-5 text-accent" />
+                          <Calendar className="w-5 h-5 text-purple-600" />
                           <div>
-                            <p className="text-sm font-medium text-accent">Scheduled Meeting</p>
-                            <p className="text-accent font-semibold">{receiptData.meetingDate}</p>
+                            <p className="text-sm font-medium text-purple-600">Scheduled Meeting</p>
+                            <p className="text-purple-600 font-semibold">{receiptData.meetingDate}</p>
                           </div>
                         </div>
                       </div>
@@ -395,35 +392,35 @@ export default function Receipt() {
 
                 {/* Payment Summary */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Payment Summary</h3>
-                  <div className="bg-primary/5 rounded-lg p-4">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Payment Summary</h3>
+                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                     <div className="space-y-3">
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Amount</span>
-                        <span className="text-foreground font-semibold">
+                        <span className="text-gray-600">Amount</span>
+                        <span className="text-gray-800 font-semibold">
                           {receiptData.currency} {Number.parseFloat(receiptData.amount).toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Transaction Fee</span>
-                        <span className="text-foreground">
+                        <span className="text-gray-600">Transaction Fee</span>
+                        <span className="text-gray-800">
                           {receiptData.currency} {receiptData.transactionFee}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Payment ID</span>
-                        <span className="text-foreground font-mono text-sm">{receiptData.paymentId}</span>
+                        <span className="text-gray-600">Payment ID</span>
+                        <span className="text-gray-800 font-mono text-sm">{receiptData.paymentId}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Date & Time</span>
-                        <span className="text-foreground">
+                        <span className="text-gray-600">Date & Time</span>
+                        <span className="text-gray-800">
                           {receiptData.date} at {receiptData.time}
                         </span>
                       </div>
-                      <div className="border-t border-border pt-3">
+                      <div className="border-t border-gray-300 pt-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-lg font-semibold text-foreground">Total Paid</span>
-                          <span className="text-2xl font-bold text-primary">
+                          <span className="text-lg font-semibold text-gray-800">Total Paid</span>
+                          <span className="text-2xl font-bold text-gray-800">
                             {receiptData.currency} {Number.parseFloat(receiptData.amount).toLocaleString()}
                           </span>
                         </div>
@@ -433,69 +430,63 @@ export default function Receipt() {
                 </div>
 
                 {/* Email Confirmation */}
-                <div className="bg-muted p-4 rounded-lg">
+                <div className="bg-gray-100 p-4 rounded-lg border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Mail className="w-5 h-5 text-muted-foreground" />
-                    <p className="text-sm font-medium text-foreground">Email Confirmation</p>
+                    <Mail className="w-5 h-5 text-gray-600" />
+                    <p className="text-sm font-medium text-gray-800">Email Confirmation</p>
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-gray-600">
                     A confirmation email has been sent to {receiptData.customerEmail}
                   </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Actions Sidebar */}
           <div className="lg:col-span-1">
-            <Card className="shadow-lg border-0 bg-card sticky top-4">
-              <CardHeader>
-                <CardTitle className="text-xl text-foreground">Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button
+            <div className="bg-white rounded-lg shadow-lg border-0 sticky top-4">
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-xl font-semibold text-gray-800">Actions</h2>
+              </div>
+              <div className="p-6 space-y-4">
+                <button
                   onClick={generateProfessionalPDF}
                   disabled={isGeneratingPDF}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                  className="w-full bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-md font-medium flex items-center justify-center"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   {isGeneratingPDF ? "Generating..." : "Download PDF"}
-                </Button>
+                </button>
 
-                <Button
+                <button
                   onClick={shareReceipt}
-                  variant="outline"
-                  className="w-full border-border hover:bg-muted bg-transparent"
+                  className="w-full border border-gray-300 hover:bg-gray-50 bg-white text-gray-800 py-3 px-4 rounded-md font-medium flex items-center justify-center"
                 >
                   <Share2 className="w-4 h-4 mr-2" />
                   Share Receipt
-                </Button>
+                </button>
 
-                <Button
-                  variant="outline"
+                <button
                   onClick={() => (window.location.href = "/")}
-                  className="w-full border-border hover:bg-muted"
+                  className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-3 px-4 rounded-md font-medium"
                 >
                   Back to Home
-                </Button>
+                </button>
 
-                <div className="pt-4 border-t border-border">
-                  <h4 className="font-semibold text-foreground mb-2">Need Help?</h4>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Contact us if you have any questions about your payment.
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
+                <div className="pt-4 border-t border-gray-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">Need Help?</h4>
+                  <p className="text-sm text-gray-600 mb-3">Contact us if you have any questions about your payment.</p>
+                  <button
                     onClick={() => (window.location.href = "mailto:webitya@gmail.com")}
-                    className="w-full border-border hover:bg-muted"
+                    className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-2 px-4 rounded-md font-medium text-sm flex items-center justify-center"
                   >
                     <Mail className="w-4 h-4 mr-2" />
                     Contact Support
-                  </Button>
+                  </button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,12 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar } from "@/components/ui/calendar"
 import { CheckCircle, User, CalendarIcon, CreditCard, ArrowLeft, ArrowRight } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
@@ -49,6 +43,7 @@ export default function ScheduleMeeting() {
     paymentMethod: "",
   })
   const [isLoading, setIsLoading] = useState(false)
+  const [selectedMonth, setSelectedMonth] = useState(new Date())
 
   const updateFormData = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -66,6 +61,29 @@ export default function ScheduleMeeting() {
     const today = new Date()
     today.setDate(today.getDate() + 2) // Minimum 2 days from today
     return today
+  }
+
+  const isDateDisabled = (date) => {
+    return date < getMinDate()
+  }
+
+  const generateCalendarDays = () => {
+    const year = selectedMonth.getFullYear()
+    const month = selectedMonth.getMonth()
+    const firstDay = new Date(year, month, 1)
+    const lastDay = new Date(year, month + 1, 0)
+    const startDate = new Date(firstDay)
+    startDate.setDate(startDate.getDate() - firstDay.getDay())
+
+    const days = []
+    const currentDate = new Date(startDate)
+
+    for (let i = 0; i < 42; i++) {
+      days.push(new Date(currentDate))
+      currentDate.setDate(currentDate.getDate() + 1)
+    }
+
+    return days
   }
 
   const handlePayment = async () => {
@@ -165,12 +183,12 @@ export default function ScheduleMeeting() {
         <div key={step} className="flex items-center">
           <div
             className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
-              currentStep >= step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              currentStep >= step ? "bg-gray-800 text-white" : "bg-gray-200 text-gray-600"
             }`}
           >
             {currentStep > step ? <CheckCircle className="w-5 h-5" /> : step}
           </div>
-          {step < 3 && <div className={`w-16 h-1 mx-2 ${currentStep > step ? "bg-primary" : "bg-muted"}`} />}
+          {step < 3 && <div className={`w-16 h-1 mx-2 ${currentStep > step ? "bg-gray-800" : "bg-gray-200"}`} />}
         </div>
       ))}
     </div>
@@ -178,26 +196,26 @@ export default function ScheduleMeeting() {
 
   const StepHeader = ({ icon: Icon, title, description }) => (
     <div className="text-center mb-8">
-      <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
-        <Icon className="w-8 h-8 text-accent" />
+      <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <Icon className="w-8 h-8 text-purple-600" />
       </div>
-      <h2 className="text-2xl font-bold text-foreground mb-2">{title}</h2>
-      <p className="text-muted-foreground">{description}</p>
+      <h2 className="text-2xl font-bold text-gray-800 mb-2">{title}</h2>
+      <p className="text-gray-600">{description}</p>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4">
+    <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Schedule a Meeting</h1>
-          <p className="text-lg text-muted-foreground">Book your consultation with our experts</p>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Schedule a Meeting</h1>
+          <p className="text-lg text-gray-600">Book your consultation with our experts</p>
         </div>
 
         <ProgressIndicator />
 
-        <Card className="shadow-lg border-0 bg-card">
-          <CardContent className="p-8">
+        <div className="bg-white rounded-lg shadow-lg border-0">
+          <div className="p-8">
             {currentStep === 1 && (
               <div>
                 <StepHeader
@@ -209,86 +227,90 @@ export default function ScheduleMeeting() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-800 mb-2">
                         Full Name *
-                      </Label>
-                      <Input
+                      </label>
+                      <input
                         id="name"
+                        type="text"
                         value={formData.name}
                         onChange={(e) => updateFormData("name", e.target.value)}
-                        className="mt-2 bg-input border-border focus:ring-ring"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                         placeholder="Enter your full name"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="company" className="text-sm font-medium text-foreground">
+                      <label htmlFor="company" className="block text-sm font-medium text-gray-800 mb-2">
                         Company Name *
-                      </Label>
-                      <Input
+                      </label>
+                      <input
                         id="company"
+                        type="text"
                         value={formData.company}
                         onChange={(e) => updateFormData("company", e.target.value)}
-                        className="mt-2 bg-input border-border focus:ring-ring"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                         placeholder="Enter your company name"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-800 mb-2">
                       Business Email *
-                    </Label>
-                    <Input
+                    </label>
+                    <input
                       id="email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => updateFormData("email", e.target.value)}
-                      className="mt-2 bg-input border-border focus:ring-ring"
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                       placeholder="Enter your business email"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+                      <label htmlFor="phone" className="block text-sm font-medium text-gray-800 mb-2">
                         Phone Number *
-                      </Label>
-                      <Input
+                      </label>
+                      <input
                         id="phone"
+                        type="tel"
                         value={formData.phone}
                         onChange={(e) => updateFormData("phone", e.target.value)}
-                        className="mt-2 bg-input border-border focus:ring-ring"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                         placeholder="Enter your phone number"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="country" className="text-sm font-medium text-foreground">
+                      <label htmlFor="country" className="block text-sm font-medium text-gray-800 mb-2">
                         Country *
-                      </Label>
-                      <Select value={formData.country} onValueChange={(value) => updateFormData("country", value)}>
-                        <SelectTrigger className="mt-2 bg-input border-border focus:ring-ring">
-                          <SelectValue placeholder="Select your country" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {countries.map((country) => (
-                            <SelectItem key={country} value={country}>
-                              {country}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      </label>
+                      <select
+                        id="country"
+                        value={formData.country}
+                        onChange={(e) => updateFormData("country", e.target.value)}
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      >
+                        <option value="">Select your country</option>
+                        {countries.map((country) => (
+                          <option key={country} value={country}>
+                            {country}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex justify-end mt-8">
-                  <Button
+                  <button
                     onClick={() => setCurrentStep(2)}
                     disabled={!isStep1Valid()}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3"
+                    className="bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-md font-medium flex items-center"
                   >
                     Next Step <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                  </button>
                 </div>
               </div>
             )}
@@ -303,44 +325,95 @@ export default function ScheduleMeeting() {
 
                 <div className="space-y-8">
                   <div>
-                    <Label className="text-sm font-medium text-foreground mb-4 block">Select Date *</Label>
+                    <label className="block text-sm font-medium text-gray-800 mb-4">Select Date *</label>
                     <div className="flex justify-center">
-                      <Calendar
-                        mode="single"
-                        selected={formData.selectedDate}
-                        onSelect={(date) => updateFormData("selectedDate", date)}
-                        disabled={(date) => date < getMinDate()}
-                        className="rounded-md border border-border"
-                      />
+                      <div className="bg-white border border-gray-300 rounded-md p-4">
+                        {/* Calendar Header */}
+                        <div className="flex items-center justify-between mb-4">
+                          <button
+                            onClick={() =>
+                              setSelectedMonth(new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() - 1))
+                            }
+                            className="p-2 hover:bg-gray-100 rounded-md"
+                          >
+                            <ArrowLeft className="w-4 h-4" />
+                          </button>
+                          <h3 className="text-lg font-semibold">
+                            {selectedMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                          </h3>
+                          <button
+                            onClick={() =>
+                              setSelectedMonth(new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1))
+                            }
+                            className="p-2 hover:bg-gray-100 rounded-md"
+                          >
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        {/* Calendar Grid */}
+                        <div className="grid grid-cols-7 gap-1 mb-2">
+                          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                            <div key={day} className="p-2 text-center text-sm font-medium text-gray-600">
+                              {day}
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-7 gap-1">
+                          {generateCalendarDays().map((date, index) => {
+                            const isCurrentMonth = date.getMonth() === selectedMonth.getMonth()
+                            const isSelected =
+                              formData.selectedDate && date.toDateString() === formData.selectedDate.toDateString()
+                            const isDisabled = isDateDisabled(date)
+
+                            return (
+                              <button
+                                key={index}
+                                onClick={() => !isDisabled && isCurrentMonth && updateFormData("selectedDate", date)}
+                                disabled={isDisabled || !isCurrentMonth}
+                                className={`p-2 text-sm rounded-md ${
+                                  isSelected
+                                    ? "bg-purple-600 text-white"
+                                    : isDisabled || !isCurrentMonth
+                                      ? "text-gray-400 cursor-not-allowed"
+                                      : "hover:bg-gray-100 text-gray-800"
+                                }`}
+                              >
+                                {date.getDate()}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
 
                   {formData.selectedDate && (
                     <div>
-                      <Label className="text-sm font-medium text-foreground mb-4 block">Select Time *</Label>
+                      <label className="block text-sm font-medium text-gray-800 mb-4">Select Time *</label>
                       <div className="grid grid-cols-3 gap-3">
                         {timeSlots.map((time) => (
-                          <Button
+                          <button
                             key={time}
-                            variant={formData.selectedTime === time ? "default" : "outline"}
                             onClick={() => updateFormData("selectedTime", time)}
-                            className={`p-3 ${
+                            className={`p-3 rounded-md border font-medium ${
                               formData.selectedTime === time
-                                ? "bg-accent hover:bg-accent/90 text-accent-foreground"
-                                : "bg-card hover:bg-muted border-border"
+                                ? "bg-purple-600 text-white border-purple-600"
+                                : "bg-white hover:bg-gray-50 border-gray-300 text-gray-800"
                             }`}
                           >
                             {time}
-                          </Button>
+                          </button>
                         ))}
                       </div>
                     </div>
                   )}
 
                   {formData.selectedDate && formData.selectedTime && (
-                    <div className="bg-accent/10 p-4 rounded-lg">
-                      <p className="text-sm font-medium text-foreground">Selected Meeting:</p>
-                      <p className="text-accent font-semibold">
+                    <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                      <p className="text-sm font-medium text-gray-800">Selected Meeting:</p>
+                      <p className="text-purple-600 font-semibold">
                         {formData.selectedDate.toDateString()} at {formData.selectedTime}
                       </p>
                     </div>
@@ -348,20 +421,19 @@ export default function ScheduleMeeting() {
                 </div>
 
                 <div className="flex justify-between mt-8">
-                  <Button
-                    variant="outline"
+                  <button
                     onClick={() => setCurrentStep(1)}
-                    className="border-border hover:bg-muted px-8 py-3"
+                    className="border border-gray-300 hover:bg-gray-50 text-gray-800 px-8 py-3 rounded-md font-medium flex items-center"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" /> Back
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     onClick={() => setCurrentStep(3)}
                     disabled={!isStep2Valid()}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3"
+                    className="bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-md font-medium flex items-center"
                   >
                     Continue to Payment <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                  </button>
                 </div>
               </div>
             )}
@@ -371,8 +443,8 @@ export default function ScheduleMeeting() {
                 <StepHeader icon={CreditCard} title="Payment" description="Complete your meeting booking" />
 
                 <div className="space-y-6">
-                  <div className="bg-muted p-6 rounded-lg">
-                    <h3 className="font-semibold text-foreground mb-4">Meeting Summary</h3>
+                  <div className="bg-gray-100 p-6 rounded-lg">
+                    <h3 className="font-semibold text-gray-800 mb-4">Meeting Summary</h3>
                     <div className="space-y-2 text-sm">
                       <p>
                         <span className="font-medium">Name:</span> {formData.name}
@@ -390,15 +462,14 @@ export default function ScheduleMeeting() {
                   </div>
 
                   <div>
-                    <Label className="text-sm font-medium text-foreground mb-4 block">Select Payment Method *</Label>
+                    <label className="block text-sm font-medium text-gray-800 mb-4">Select Payment Method *</label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <Button
-                        variant={formData.paymentMethod === "razorpay" ? "default" : "outline"}
+                      <button
                         onClick={() => updateFormData("paymentMethod", "razorpay")}
-                        className={`p-6 h-auto flex flex-col items-center space-y-2 ${
+                        className={`p-6 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                           formData.paymentMethod === "razorpay"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-card hover:bg-muted border-border"
+                            ? "border-gray-800 bg-gray-800 text-white"
+                            : "border-gray-300 bg-white hover:bg-gray-50 text-gray-800"
                         }`}
                       >
                         <SiRazorpay className="w-8 h-8" />
@@ -406,15 +477,14 @@ export default function ScheduleMeeting() {
                           <p className="font-semibold">Razorpay</p>
                           <p className="text-sm opacity-80">₹50 INR</p>
                         </div>
-                      </Button>
+                      </button>
 
-                      <Button
-                        variant={formData.paymentMethod === "paypal" ? "default" : "outline"}
+                      <button
                         onClick={() => updateFormData("paymentMethod", "paypal")}
-                        className={`p-6 h-auto flex flex-col items-center space-y-2 ${
+                        className={`p-6 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                           formData.paymentMethod === "paypal"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-card hover:bg-muted border-border"
+                            ? "border-gray-800 bg-gray-800 text-white"
+                            : "border-gray-300 bg-white hover:bg-gray-50 text-gray-800"
                         }`}
                       >
                         <FaPaypal className="w-8 h-8" />
@@ -422,37 +492,36 @@ export default function ScheduleMeeting() {
                           <p className="font-semibold">PayPal</p>
                           <p className="text-sm opacity-80">$10 USD</p>
                         </div>
-                      </Button>
+                      </button>
                     </div>
                   </div>
 
-                  <div className="bg-accent/10 p-4 rounded-lg">
-                    <p className="text-xs text-muted-foreground text-center">
+                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <p className="text-xs text-gray-600 text-center">
                       🔒 Your payment information is secure and encrypted
                     </p>
                   </div>
                 </div>
 
                 <div className="flex justify-between mt-8">
-                  <Button
-                    variant="outline"
+                  <button
                     onClick={() => setCurrentStep(2)}
-                    className="border-border hover:bg-muted px-8 py-3"
+                    className="border border-gray-300 hover:bg-gray-50 text-gray-800 px-8 py-3 rounded-md font-medium flex items-center"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" /> Back
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     onClick={handlePayment}
                     disabled={!formData.paymentMethod || isLoading}
-                    className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-3"
+                    className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-md font-medium"
                   >
                     {isLoading ? "Processing..." : "Pay Now"}
-                  </Button>
+                  </button>
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Load Razorpay script */}

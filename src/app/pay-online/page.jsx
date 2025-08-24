@@ -1,13 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { CreditCard, DollarSign, IndianRupee, Globe, Zap } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
@@ -176,63 +169,65 @@ export default function PayOnline() {
   }
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4">
+    <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CreditCard className="w-8 h-8 text-accent" />
+          <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CreditCard className="w-8 h-8 text-purple-600" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground mb-4">Pay Online</h1>
-          <p className="text-lg text-muted-foreground">Secure payment for our services</p>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Pay Online</h1>
+          <p className="text-lg text-gray-600">Secure payment for our services</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Form */}
           <div className="lg:col-span-2">
-            <Card className="shadow-lg border-0 bg-card">
-              <CardHeader>
-                <CardTitle className="text-xl text-foreground">Payment Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="bg-white rounded-lg shadow-lg border-0">
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-xl font-semibold text-gray-800">Payment Details</h2>
+              </div>
+              <div className="p-6 space-y-6">
                 {/* Personal Information */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Personal Information</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-800 mb-2">
                         Full Name *
-                      </Label>
-                      <Input
+                      </label>
+                      <input
                         id="name"
+                        type="text"
                         value={formData.name}
                         onChange={(e) => updateFormData("name", e.target.value)}
-                        className="mt-2 bg-input border-border focus:ring-ring"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                         placeholder="Enter your full name"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                      <label htmlFor="email" className="block text-sm font-medium text-gray-800 mb-2">
                         Email Address *
-                      </Label>
-                      <Input
+                      </label>
+                      <input
                         id="email"
                         type="email"
                         value={formData.email}
                         onChange={(e) => updateFormData("email", e.target.value)}
-                        className="mt-2 bg-input border-border focus:ring-ring"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                         placeholder="Enter your email"
                       />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+                    <label htmlFor="phone" className="block text-sm font-medium text-gray-800 mb-2">
                       Phone Number *
-                    </Label>
-                    <Input
+                    </label>
+                    <input
                       id="phone"
+                      type="tel"
                       value={formData.phone}
                       onChange={(e) => updateFormData("phone", e.target.value)}
-                      className="mt-2 bg-input border-border focus:ring-ring"
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                       placeholder="Enter your phone number"
                     />
                   </div>
@@ -240,68 +235,63 @@ export default function PayOnline() {
 
                 {/* Service Selection */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Select Service</h3>
-                  <Select
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Select Service</h3>
+                  <select
                     value={formData.selectedService}
-                    onValueChange={(value) => updateFormData("selectedService", value)}
+                    onChange={(e) => updateFormData("selectedService", e.target.value)}
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   >
-                    <SelectTrigger className="bg-input border-border focus:ring-ring">
-                      <SelectValue placeholder="Choose a service" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {predefinedServices.map((service) => (
-                        <SelectItem key={service.id} value={service.id}>
-                          <div className="flex justify-between items-center w-full">
-                            <span>{service.name}</span>
-                            {service.id !== "custom" && (
-                              <span className="ml-4 text-muted-foreground">
-                                ₹{service.priceINR.toLocaleString()} / ${service.priceUSD}
-                              </span>
-                            )}
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <option value="">Choose a service</option>
+                    {predefinedServices.map((service) => (
+                      <option key={service.id} value={service.id}>
+                        {service.name}{" "}
+                        {service.id !== "custom" && `- ₹${service.priceINR.toLocaleString()} / $${service.priceUSD}`}
+                      </option>
+                    ))}
+                  </select>
 
                   {/* Custom Service Fields */}
                   {formData.selectedService === "custom" && (
                     <div className="mt-4 space-y-4">
                       <div>
-                        <Label htmlFor="customServiceName" className="text-sm font-medium text-foreground">
+                        <label htmlFor="customServiceName" className="block text-sm font-medium text-gray-800 mb-2">
                           Custom Service Name *
-                        </Label>
-                        <Input
+                        </label>
+                        <input
                           id="customServiceName"
+                          type="text"
                           value={formData.customServiceName}
                           onChange={(e) => updateFormData("customServiceName", e.target.value)}
-                          className="mt-2 bg-input border-border focus:ring-ring"
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                           placeholder="Enter service name"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="customServiceDescription" className="text-sm font-medium text-foreground">
+                        <label
+                          htmlFor="customServiceDescription"
+                          className="block text-sm font-medium text-gray-800 mb-2"
+                        >
                           Service Description
-                        </Label>
-                        <Textarea
+                        </label>
+                        <textarea
                           id="customServiceDescription"
                           value={formData.customServiceDescription}
                           onChange={(e) => updateFormData("customServiceDescription", e.target.value)}
-                          className="mt-2 bg-input border-border focus:ring-ring"
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                           placeholder="Describe your custom service requirements"
                           rows={3}
                         />
                       </div>
                       <div>
-                        <Label htmlFor="customAmount" className="text-sm font-medium text-foreground">
+                        <label htmlFor="customAmount" className="block text-sm font-medium text-gray-800 mb-2">
                           Amount *
-                        </Label>
-                        <Input
+                        </label>
+                        <input
                           id="customAmount"
                           type="number"
                           value={formData.customAmount}
                           onChange={(e) => updateFormData("customAmount", e.target.value)}
-                          className="mt-2 bg-input border-border focus:ring-ring"
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                           placeholder="Enter amount"
                           min="1"
                         />
@@ -312,82 +302,82 @@ export default function PayOnline() {
 
                 {/* Payment Method */}
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Payment Method</h3>
-                  <RadioGroup
-                    value={formData.paymentMethod}
-                    onValueChange={(value) => updateFormData("paymentMethod", value)}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="razorpay" id="razorpay" />
-                      <Label
-                        htmlFor="razorpay"
-                        className="flex items-center space-x-3 cursor-pointer p-4 border border-border rounded-lg hover:bg-muted flex-1"
-                      >
-                        <SiRazorpay className="w-8 h-8 text-blue-600" />
-                        <div>
-                          <p className="font-semibold text-foreground">Razorpay</p>
-                          <p className="text-sm text-muted-foreground flex items-center">
-                            <IndianRupee className="w-4 h-4 mr-1" />
-                            Pay in Indian Rupees
-                          </p>
-                        </div>
-                      </Label>
-                    </div>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Payment Method</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="flex items-center space-x-3 cursor-pointer p-4 border border-gray-300 rounded-lg hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="razorpay"
+                        checked={formData.paymentMethod === "razorpay"}
+                        onChange={(e) => updateFormData("paymentMethod", e.target.value)}
+                        className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                      />
+                      <SiRazorpay className="w-8 h-8 text-blue-600" />
+                      <div>
+                        <p className="font-semibold text-gray-800">Razorpay</p>
+                        <p className="text-sm text-gray-600 flex items-center">
+                          <IndianRupee className="w-4 h-4 mr-1" />
+                          Pay in Indian Rupees
+                        </p>
+                      </div>
+                    </label>
 
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="paypal" id="paypal" />
-                      <Label
-                        htmlFor="paypal"
-                        className="flex items-center space-x-3 cursor-pointer p-4 border border-border rounded-lg hover:bg-muted flex-1"
-                      >
-                        <FaPaypal className="w-8 h-8 text-blue-500" />
-                        <div>
-                          <p className="font-semibold text-foreground">PayPal</p>
-                          <p className="text-sm text-muted-foreground flex items-center">
-                            <DollarSign className="w-4 h-4 mr-1" />
-                            Pay in US Dollars
-                          </p>
-                        </div>
-                      </Label>
-                    </div>
-                  </RadioGroup>
+                    <label className="flex items-center space-x-3 cursor-pointer p-4 border border-gray-300 rounded-lg hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="paypal"
+                        checked={formData.paymentMethod === "paypal"}
+                        onChange={(e) => updateFormData("paymentMethod", e.target.value)}
+                        className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                      />
+                      <FaPaypal className="w-8 h-8 text-blue-500" />
+                      <div>
+                        <p className="font-semibold text-gray-800">PayPal</p>
+                        <p className="text-sm text-gray-600 flex items-center">
+                          <DollarSign className="w-4 h-4 mr-1" />
+                          Pay in US Dollars
+                        </p>
+                      </div>
+                    </label>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <Card className="shadow-lg border-0 bg-card sticky top-4">
-              <CardHeader>
-                <CardTitle className="text-xl text-foreground">Order Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="bg-white rounded-lg shadow-lg border-0 sticky top-4">
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-xl font-semibold text-gray-800">Order Summary</h2>
+              </div>
+              <div className="p-6 space-y-4">
                 {formData.selectedService && (
                   <>
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-medium text-foreground">
+                        <p className="font-medium text-gray-800">
                           {getSelectedServiceData()?.name || formData.customServiceName || "Service"}
                         </p>
                         {formData.selectedService === "custom" && formData.customServiceDescription && (
-                          <p className="text-sm text-muted-foreground mt-1">{formData.customServiceDescription}</p>
+                          <p className="text-sm text-gray-600 mt-1">{formData.customServiceDescription}</p>
                         )}
                       </div>
                     </div>
 
-                    <div className="border-t border-border pt-4">
+                    <div className="border-t border-gray-200 pt-4">
                       <div className="flex justify-between items-center">
-                        <p className="font-semibold text-foreground">Total Amount</p>
+                        <p className="font-semibold text-gray-800">Total Amount</p>
                         <div className="text-right">
                           {formData.paymentMethod && (
                             <>
-                              <p className="text-2xl font-bold text-foreground">
+                              <p className="text-2xl font-bold text-gray-800">
                                 {getCurrentPrice().currency === "USD" ? "$" : "₹"}
                                 {getCurrentPrice().amount.toLocaleString()}
                               </p>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="text-sm text-gray-600">
                                 {getCurrentPrice().currency === "USD" ? "US Dollars" : "Indian Rupees"}
                               </p>
                             </>
@@ -396,10 +386,10 @@ export default function PayOnline() {
                       </div>
                     </div>
 
-                    <div className="bg-accent/10 p-3 rounded-lg">
+                    <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
                       <div className="flex items-center space-x-2">
-                        <Globe className="w-4 h-4 text-accent" />
-                        <p className="text-sm text-accent font-medium">
+                        <Globe className="w-4 h-4 text-purple-600" />
+                        <p className="text-sm text-purple-600 font-medium">
                           {formData.paymentMethod === "paypal"
                             ? "International payment via PayPal"
                             : "Domestic payment via Razorpay"}
@@ -407,10 +397,10 @@ export default function PayOnline() {
                       </div>
                     </div>
 
-                    <Button
+                    <button
                       onClick={handlePayment}
                       disabled={!isFormValid() || isLoading}
-                      className="w-full bg-accent hover:bg-accent/90 text-accent-foreground py-3 text-lg"
+                      className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-md font-medium text-lg flex items-center justify-center"
                     >
                       {isLoading ? (
                         "Processing..."
@@ -421,24 +411,22 @@ export default function PayOnline() {
                           {getCurrentPrice().amount.toLocaleString()}
                         </>
                       )}
-                    </Button>
+                    </button>
 
                     <div className="text-center">
-                      <p className="text-xs text-muted-foreground">
-                        🔒 Your payment information is secure and encrypted
-                      </p>
+                      <p className="text-xs text-gray-600">🔒 Your payment information is secure and encrypted</p>
                     </div>
                   </>
                 )}
 
                 {!formData.selectedService && (
                   <div className="text-center py-8">
-                    <CreditCard className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">Select a service to see pricing</p>
+                    <CreditCard className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-600">Select a service to see pricing</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>
