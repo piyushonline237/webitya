@@ -163,29 +163,66 @@ export default function PayOnline() {
       description: selectedService?.name || formData.customServiceName,
       order_id: order.id,
       handler: async (response) => {
-        const verifyResponse = await fetch("/api/verify-razorpay-payment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-            userDetails: formData,
-            paymentDetails: {
+        try {
+          console.log("[v0] Payment response received:", response)
+
+          const verifyResponse = await fetch("/api/verify-razorpay-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              userDetails: formData,
+              paymentDetails: {
+                amount: currentPrice.amount,
+                currency: currentPrice.currency,
+                service: selectedService?.name || formData.customServiceName,
+                customService: formData.selectedService === "custom" ? formData.customServiceDescription : null,
+              },
+            }),
+          })
+
+          console.log("[v0] Verification response status:", verifyResponse.status)
+
+          if (!verifyResponse.ok) {
+            throw new Error(`Verification failed with status: ${verifyResponse.status}`)
+          }
+
+          const result = await verifyResponse.json()
+          console.log("[v0] Verification result:", result)
+
+          if (result.success && result.verified) {
+            setNotification("Payment successful! Redirecting to receipt...")
+            setIsLoading(false)
+
+            // Store payment details for receipt
+            const receiptData = {
+              payment_id: response.razorpay_payment_id,
+              order_id: response.razorpay_order_id,
+              type: "service",
               amount: currentPrice.amount,
               currency: currentPrice.currency,
               service: selectedService?.name || formData.customServiceName,
-              customService: formData.selectedService === "custom" ? formData.customServiceDescription : null,
-            },
-          }),
-        })
+              customerName: formData.name,
+              customerEmail: formData.email,
+              customerPhone: formData.phone,
+              paymentMethod: "Razorpay",
+              timestamp: new Date().toISOString(),
+            }
 
-        const result = await verifyResponse.json()
-        if (result.success) {
-          setNotification("Payment successful!")
-          setTimeout(() => {
-            window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${currentPrice.amount}&currency=${currentPrice.currency}`
-          }, 1500)
+            localStorage.setItem("receiptData", JSON.stringify(receiptData))
+
+            setTimeout(() => {
+              window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${currentPrice.amount}&currency=${currentPrice.currency}`
+            }, 2000)
+          } else {
+            throw new Error(result.error || "Payment verification failed")
+          }
+        } catch (error) {
+          console.error("[v0] Payment verification error:", error)
+          setNotification("Payment verification failed. Please contact support.")
+          setIsLoading(false)
         }
       },
       prefill: {
@@ -195,6 +232,7 @@ export default function PayOnline() {
       },
       modal: {
         ondismiss: () => {
+          console.log("[v0] Payment modal dismissed")
           setIsLoading(false)
           setNotification("Payment cancelled")
         },
