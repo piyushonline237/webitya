@@ -13,7 +13,7 @@ const predefinedServices = [
   { id: "digital-marketing", name: "Digital Marketing", priceINR: 20000, priceUSD: 240 },
   { id: "seo-services", name: "SEO Services", priceINR: 12000, priceUSD: 145 },
   { id: "consultation", name: "Business Consultation", priceINR: 5000, priceUSD: 60 },
-  { id: "custom", name: "Custom Service", priceINR: 0, priceUSD: 0 },
+  { id: "custom", name: "Custom Service", priceINR: 1, priceUSD: 0 },
 ]
 
 export default function PayOnline() {
