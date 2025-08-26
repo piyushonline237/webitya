@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { CheckCircle, Download, Mail, Calendar, FileText, Share2, AlertCircle } from "lucide-react"
-import jsPDF from "jspdf"
+import { downloadReceipt } from "@/lib/generate-receipt-pdf"
 
 export default function Receipt() {
   const searchParams = useSearchParams()
@@ -18,36 +18,17 @@ export default function Receipt() {
     const type = searchParams.get("type")
     const amount = searchParams.get("amount")
     const currency = searchParams.get("currency")
-    const status = searchParams.get("status")
 
-    // If payment_id, amount, and currency are present, consider it a valid receipt request
     if (!paymentId || !amount || !currency) {
       setError("Invalid receipt access. Payment information missing.")
       setIsLoading(false)
       return
     }
 
-    if (status && status !== "success") {
-      setError("Invalid receipt access. Payment not confirmed.")
-      setIsLoading(false)
-      return
-    }
-
     try {
-      const storedFormData = localStorage.getItem("paymentFormData")
-      const storedPaymentDetails = localStorage.getItem("paymentDetails")
+      const storedReceiptData = localStorage.getItem("receiptData")
 
-      let formData = {}
-      let paymentDetails = {}
-
-      if (storedFormData) {
-        formData = JSON.parse(storedFormData)
-      }
-      if (storedPaymentDetails) {
-        paymentDetails = JSON.parse(storedPaymentDetails)
-      }
-
-      const receiptData = {
+      let baseReceiptData = {
         receiptId: `WEB-${Date.now()}`,
         paymentId: paymentId,
         type: type || "service",
@@ -60,46 +41,49 @@ export default function Receipt() {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        amount: amount || paymentDetails.amount || "0",
-        currency: currency || paymentDetails.currency || "USD",
+        amount: amount,
+        currency: currency,
         status: "Completed",
-        customerName: formData.name || "Customer",
-        customerEmail: formData.email || "customer@example.com",
-        customerPhone: formData.phone || "Not provided",
-        company: formData.company || null,
-        country: formData.country || null,
-        service: formData.selectedService
-          ? formData.selectedService === "custom"
-            ? formData.customServiceName || "Custom Service"
-            : formData.selectedService.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())
-          : type === "meeting"
-            ? "Meeting Schedule"
-            : type === "service"
-              ? "Online Service"
-              : "Digital Service",
-        customServiceDescription: formData.customServiceDescription || null,
-        meetingDate:
-          formData.selectedDate && formData.selectedTime
-            ? `${new Date(formData.selectedDate).toDateString()} at ${formData.selectedTime}`
-            : null,
-        paymentMethod: formData.paymentMethod || "Online Payment",
-        transactionFee: calculateTransactionFee(
-          amount || paymentDetails.amount || 0,
-          currency || paymentDetails.currency || "USD",
-        ),
+        customerName: "Customer",
+        customerEmail: "customer@example.com",
+        customerPhone: "Not provided",
+        company: null,
+        country: null,
+        service: type === "meeting" ? "Meeting Schedule" : "Online Service",
+        customServiceDescription: null,
+        meetingDate: null,
+        paymentMethod: "Online Payment",
+        transactionFee: calculateTransactionFee(amount, currency),
       }
 
-      setReceiptData(receiptData)
+      if (storedReceiptData) {
+        try {
+          const parsedReceiptData = JSON.parse(storedReceiptData)
+          baseReceiptData = {
+            ...baseReceiptData,
+            ...parsedReceiptData,
+            paymentId: paymentId,
+            amount: amount,
+            currency: currency,
+            type: type || parsedReceiptData.type || "service",
+          }
+        } catch (parseError) {
+          console.error("Error parsing stored receipt data:", parseError)
+        }
+      }
+
+      setReceiptData(baseReceiptData)
       setIsLoading(false)
 
-      if (storedFormData) localStorage.removeItem("paymentFormData")
-      if (storedPaymentDetails) localStorage.removeItem("paymentDetails")
+      if (storedReceiptData) {
+        localStorage.removeItem("receiptData")
+      }
     } catch (error) {
       console.error("Error loading receipt data:", error)
       setError("Failed to load receipt data. Please try again.")
       setIsLoading(false)
     }
-  }, [])
+  }, [searchParams])
 
   const calculateTransactionFee = (amount, currency) => {
     const numAmount = Number.parseFloat(amount) || 0
@@ -116,153 +100,7 @@ export default function Receipt() {
     setIsGeneratingPDF(true)
 
     try {
-      const doc = new jsPDF()
-      const pageWidth = doc.internal.pageSize.width
-      const pageHeight = doc.internal.pageSize.height
-
-      const primaryColor = [31, 41, 55] // #1f2937
-      const accentColor = [139, 92, 246] // #8b5cf6
-      const grayColor = [107, 114, 128] // #6b7280
-      const lightGrayColor = [243, 244, 246] // #f3f4f6
-
-      doc.setFillColor(...primaryColor)
-      doc.rect(0, 0, pageWidth, 50, "F")
-
-      doc.setTextColor(255, 255, 255)
-      doc.setFontSize(28)
-      doc.setFont("helvetica", "bold")
-      doc.text("WEBITYA", 20, 25)
-
-      doc.setFontSize(12)
-      doc.setFont("helvetica", "normal")
-      doc.text("Your Digital Partner", 20, 35)
-
-      doc.setTextColor(...primaryColor)
-      doc.setFontSize(20)
-      doc.setFont("helvetica", "bold")
-      doc.text("PAYMENT RECEIPT", 20, 70)
-
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "normal")
-      doc.setTextColor(...grayColor)
-      doc.text(`Receipt ID: ${receiptData.receiptId}`, 20, 80)
-      doc.text(`Payment ID: ${receiptData.paymentId}`, 20, 88)
-
-      doc.setFillColor(16, 185, 129) // Green for completed
-      doc.roundedRect(pageWidth - 60, 65, 40, 15, 3, 3, "F")
-      doc.setTextColor(255, 255, 255)
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "bold")
-      doc.text(receiptData.status.toUpperCase(), pageWidth - 55, 75)
-
-      let yPos = 110
-      doc.setFillColor(...lightGrayColor)
-      doc.rect(20, yPos, pageWidth - 40, 60, "F")
-
-      doc.setTextColor(...primaryColor)
-      doc.setFontSize(14)
-      doc.setFont("helvetica", "bold")
-      doc.text("CUSTOMER INFORMATION", 25, yPos + 15)
-
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "normal")
-      doc.setTextColor(...grayColor)
-
-      const customerInfo = [
-        [`Name:`, receiptData.customerName],
-        [`Email:`, receiptData.customerEmail],
-        [`Phone:`, receiptData.customerPhone],
-        ...(receiptData.company ? [["Company:", receiptData.company]] : []),
-        ...(receiptData.country ? [["Country:", receiptData.country]] : []),
-      ]
-
-      customerInfo.forEach(([label, value], index) => {
-        const lineY = yPos + 25 + index * 8
-        doc.text(label, 25, lineY)
-        doc.setTextColor(...primaryColor)
-        doc.text(value, 70, lineY)
-        doc.setTextColor(...grayColor)
-      })
-
-      yPos += 80
-      doc.setFillColor(...lightGrayColor)
-      doc.rect(20, yPos, pageWidth - 40, receiptData.meetingDate ? 50 : 40, "F")
-
-      doc.setTextColor(...primaryColor)
-      doc.setFontSize(14)
-      doc.setFont("helvetica", "bold")
-      doc.text("SERVICE DETAILS", 25, yPos + 15)
-
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "normal")
-      doc.setTextColor(...grayColor)
-
-      const serviceInfo = [
-        [`Service:`, receiptData.service],
-        ...(receiptData.customServiceDescription ? [["Description:", receiptData.customServiceDescription]] : []),
-        ...(receiptData.meetingDate ? [["Meeting Date:", receiptData.meetingDate]] : []),
-        [`Payment Method:`, receiptData.paymentMethod],
-      ]
-
-      serviceInfo.forEach(([label, value], index) => {
-        const lineY = yPos + 25 + index * 8
-        doc.text(label, 25, lineY)
-        doc.setTextColor(...primaryColor)
-        doc.text(value, 70, lineY)
-        doc.setTextColor(...grayColor)
-      })
-
-      yPos += receiptData.meetingDate ? 70 : 60
-      doc.setFillColor(...accentColor)
-      doc.rect(20, yPos, pageWidth - 40, 50, "F")
-
-      doc.setTextColor(255, 255, 255)
-      doc.setFontSize(14)
-      doc.setFont("helvetica", "bold")
-      doc.text("PAYMENT SUMMARY", 25, yPos + 15)
-
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "normal")
-
-      const paymentInfo = [
-        [`Amount:`, `${receiptData.currency} ${Number.parseFloat(receiptData.amount).toLocaleString()}`],
-        [`Transaction Fee:`, `${receiptData.currency} ${receiptData.transactionFee}`],
-        [`Date & Time:`, `${receiptData.date} at ${receiptData.time}`],
-      ]
-
-      paymentInfo.forEach(([label, value], index) => {
-        const lineY = yPos + 25 + index * 8
-        doc.text(label, 25, lineY)
-        doc.text(value, 70, lineY)
-      })
-
-      yPos += 60
-      doc.setFillColor(...primaryColor)
-      doc.rect(20, yPos, pageWidth - 40, 25, "F")
-
-      doc.setTextColor(255, 255, 255)
-      doc.setFontSize(16)
-      doc.setFont("helvetica", "bold")
-      doc.text("TOTAL PAID:", 25, yPos + 15)
-      doc.setFontSize(18)
-      doc.text(
-        `${receiptData.currency} ${Number.parseFloat(receiptData.amount).toLocaleString()}`,
-        pageWidth - 80,
-        yPos + 15,
-      )
-
-      yPos = pageHeight - 40
-      doc.setTextColor(...grayColor)
-      doc.setFontSize(9)
-      doc.setFont("helvetica", "normal")
-      doc.text("Thank you for your business!", 20, yPos)
-      doc.text(`Generated on ${new Date().toLocaleString()}`, 20, yPos + 8)
-      doc.text("This is a computer-generated receipt.", 20, yPos + 16)
-
-      doc.text("Contact: webitya@gmail.com", pageWidth - 80, yPos)
-      doc.text("Website: webitya.com", pageWidth - 80, yPos + 8)
-
-      doc.save(`Webitya-Receipt-${receiptData.receiptId}.pdf`)
+      downloadReceipt(receiptData)
     } catch (error) {
       console.error("PDF generation error:", error)
       alert("Failed to generate PDF. Please try again.")
