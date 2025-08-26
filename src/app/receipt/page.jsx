@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { CheckCircle, Download, Mail, Calendar, FileText, AlertCircle } from "lucide-react"
-import { downloadReceipt } from "../../lib/receipt-generator"
+import { downloadReceipt } from "@/lib/generate-receipt-pdf"
 
 export default function Receipt() {
   const searchParams = useSearchParams()
@@ -12,6 +12,26 @@ export default function Receipt() {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const generateBrowserFingerprint = () => {
+    const canvas = document.createElement("canvas")
+    const ctx = canvas.getContext("2d")
+    ctx.textBaseline = "top"
+    ctx.font = "14px Arial"
+    ctx.fillText("Browser fingerprint", 2, 2)
+
+    const fingerprint = [
+      navigator.userAgent,
+      navigator.language,
+      screen.width + "x" + screen.height,
+      new Date().getTimezoneOffset(),
+      canvas.toDataURL(),
+      sessionStorage.length,
+      localStorage.length,
+    ].join("|")
+
+    return btoa(fingerprint).slice(0, 32)
+  }
 
   useEffect(() => {
     const paymentId = searchParams.get("payment_id")
@@ -25,15 +45,39 @@ export default function Receipt() {
       return
     }
 
-    const viewedReceipts = JSON.parse(localStorage.getItem("viewedReceipts") || "[]")
-    if (viewedReceipts.includes(paymentId)) {
-      setError("This receipt has already been viewed and is no longer accessible for security reasons.")
-      setIsLoading(false)
-      return
+    const currentFingerprint = generateBrowserFingerprint()
+    const receiptKey = `receipt_${paymentId}`
+    const storedReceiptAccess = localStorage.getItem(receiptKey)
+    const sessionReceiptAccess = sessionStorage.getItem(receiptKey)
+
+    if (storedReceiptAccess) {
+      const accessData = JSON.parse(storedReceiptAccess)
+
+      // Check if accessed from different browser/session
+      if (accessData.fingerprint !== currentFingerprint || !sessionReceiptAccess) {
+        setError(
+          "Security Alert: This receipt has been accessed from another browser or session. Access denied for security reasons.",
+        )
+        setIsLoading(false)
+        return
+      }
+
+      // Check if already viewed in this session
+      if (accessData.viewed) {
+        setError("This receipt has already been viewed and is no longer accessible for security reasons.")
+        setIsLoading(false)
+        return
+      }
     }
 
     try {
       const storedReceiptData = localStorage.getItem("receiptData")
+
+      if (!storedReceiptData) {
+        setError("Receipt access denied. This receipt can only be viewed from the original payment browser session.")
+        setIsLoading(false)
+        return
+      }
 
       let baseReceiptData = {
         receiptId: `WEB-${Date.now()}`,
@@ -63,31 +107,34 @@ export default function Receipt() {
         transactionFee: calculateTransactionFee(amount, currency),
       }
 
-      if (storedReceiptData) {
-        try {
-          const parsedReceiptData = JSON.parse(storedReceiptData)
-          baseReceiptData = {
-            ...baseReceiptData,
-            ...parsedReceiptData,
-            paymentId: paymentId,
-            amount: amount,
-            currency: currency,
-            type: type || parsedReceiptData.type || "service",
-          }
-        } catch (parseError) {
-          console.error("Error parsing stored receipt data:", parseError)
+      try {
+        const parsedReceiptData = JSON.parse(storedReceiptData)
+        baseReceiptData = {
+          ...baseReceiptData,
+          ...parsedReceiptData,
+          paymentId: paymentId,
+          amount: amount,
+          currency: currency,
+          type: type || parsedReceiptData.type || "service",
         }
+      } catch (parseError) {
+        console.error("Error parsing stored receipt data:", parseError)
       }
 
       setReceiptData(baseReceiptData)
       setIsLoading(false)
 
-      viewedReceipts.push(paymentId)
-      localStorage.setItem("viewedReceipts", JSON.stringify(viewedReceipts))
-
-      if (storedReceiptData) {
-        localStorage.removeItem("receiptData")
+      const accessData = {
+        fingerprint: currentFingerprint,
+        viewed: true,
+        timestamp: Date.now(),
       }
+
+      localStorage.setItem(receiptKey, JSON.stringify(accessData))
+      sessionStorage.setItem(receiptKey, "accessed")
+
+      // Remove receipt data after viewing
+      localStorage.removeItem("receiptData")
     } catch (error) {
       console.error("Error loading receipt data:", error)
       setError("Failed to load receipt data. Please try again.")
