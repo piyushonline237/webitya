@@ -20,7 +20,14 @@ export default function Receipt() {
     const currency = searchParams.get("currency")
     const status = searchParams.get("status")
 
-    if (!paymentId || !status || status !== "success") {
+    // If payment_id, amount, and currency are present, consider it a valid receipt request
+    if (!paymentId || !amount || !currency) {
+      setError("Invalid receipt access. Payment information missing.")
+      setIsLoading(false)
+      return
+    }
+
+    if (status && status !== "success") {
       setError("Invalid receipt access. Payment not confirmed.")
       setIsLoading(false)
       return
