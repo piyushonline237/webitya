@@ -58,7 +58,7 @@ const Navbar = () => {
     { name: "Services", path: "/services" },
     { name: "Portfolio", path: "/portfolio" },
     { name: "Courses", path: "/courses" },
-    { name: "Our Students", path: "/courses/all-students" },
+    { name: "Pay Online", path: "/pay-online" },
        { name: "Blogs", path: "/blog" },
     // { name: "Influencers", path: "/influencers" },
     { name: "Contact", path: "/contact-us" },
@@ -195,7 +195,7 @@ else if (pathname.includes("/news")) {
                 ))}
 
                 {/* CTA */}
-                <Link href="/demo" passHref>
+                <Link href="/schedule-meeting" passHref>
                   <Button
                     component="a"
                     variant="contained"
@@ -215,7 +215,7 @@ else if (pathname.includes("/news")) {
                       },
                     }}
                   >
-                    +91 9693245941
+                    Schedule Meeting
                   </Button>
                 </Link>
               </Box>
