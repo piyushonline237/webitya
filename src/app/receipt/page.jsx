@@ -1,88 +1,102 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
-import { CheckCircle, Download, Mail, Calendar, FileText, Share2 } from "lucide-react"
+import { useSearchParams, useRouter } from "next/navigation"
+import { CheckCircle, Download, Mail, Calendar, FileText, Share2, AlertCircle } from "lucide-react"
 import jsPDF from "jspdf"
 
 export default function Receipt() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const [receiptData, setReceiptData] = useState(null)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    // Get receipt data from URL params and localStorage
     const paymentId = searchParams.get("payment_id")
     const type = searchParams.get("type")
     const amount = searchParams.get("amount")
     const currency = searchParams.get("currency")
-    const status = searchParams.get("status") || "Completed"
+    const status = searchParams.get("status")
 
-    // Try to get stored form data
-    const storedFormData = localStorage.getItem("paymentFormData")
-    const storedPaymentDetails = localStorage.getItem("paymentDetails")
-
-    let formData = {}
-    let paymentDetails = {}
+    if (!paymentId || !status || status !== "success") {
+      setError("Invalid receipt access. Payment not confirmed.")
+      setIsLoading(false)
+      return
+    }
 
     try {
+      const storedFormData = localStorage.getItem("paymentFormData")
+      const storedPaymentDetails = localStorage.getItem("paymentDetails")
+
+      let formData = {}
+      let paymentDetails = {}
+
       if (storedFormData) {
         formData = JSON.parse(storedFormData)
       }
       if (storedPaymentDetails) {
         paymentDetails = JSON.parse(storedPaymentDetails)
       }
+
+      if (!formData.name || !formData.email) {
+        setError("Receipt data not found. Please complete payment again.")
+        setIsLoading(false)
+        return
+      }
+
+      const receiptData = {
+        receiptId: `WEB-${Date.now()}`,
+        paymentId: paymentId,
+        type: type || "service",
+        date: new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
+        time: new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        amount: amount || paymentDetails.amount || "0",
+        currency: currency || paymentDetails.currency || "USD",
+        status: "Completed",
+        customerName: formData.name,
+        customerEmail: formData.email,
+        customerPhone: formData.phone || "Not provided",
+        company: formData.company || null,
+        country: formData.country || null,
+        service: formData.selectedService
+          ? formData.selectedService === "custom"
+            ? formData.customServiceName || "Custom Service"
+            : formData.selectedService.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())
+          : type === "meeting"
+            ? "Meeting Schedule"
+            : "Online Service",
+        customServiceDescription: formData.customServiceDescription || null,
+        meetingDate:
+          formData.selectedDate && formData.selectedTime
+            ? `${new Date(formData.selectedDate).toDateString()} at ${formData.selectedTime}`
+            : null,
+        paymentMethod: formData.paymentMethod || "Online Payment",
+        transactionFee: calculateTransactionFee(
+          amount || paymentDetails.amount || 0,
+          currency || paymentDetails.currency || "USD",
+        ),
+      }
+
+      setReceiptData(receiptData)
+      setIsLoading(false)
+
+      localStorage.removeItem("paymentFormData")
+      localStorage.removeItem("paymentDetails")
     } catch (error) {
-      console.error("Error parsing stored data:", error)
+      console.error("Error loading receipt data:", error)
+      setError("Failed to load receipt data. Please try again.")
+      setIsLoading(false)
     }
-
-    // Create comprehensive receipt data
-    const receiptData = {
-      receiptId: `WEB-${Date.now()}`,
-      paymentId: paymentId || "PAY_" + Date.now(),
-      type: type || "service",
-      date: new Date().toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-      time: new Date().toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      amount: amount || paymentDetails.amount || (type === "meeting" ? "50" : "100"),
-      currency: currency || paymentDetails.currency || (type === "meeting" ? "INR" : "USD"),
-      status: status,
-      customerName: formData.name || "Customer",
-      customerEmail: formData.email || "customer@example.com",
-      customerPhone: formData.phone || "N/A",
-      company: formData.company || null,
-      country: formData.country || null,
-      service: formData.selectedService
-        ? formData.selectedService === "custom"
-          ? formData.customServiceName
-          : formData.selectedService.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())
-        : type === "meeting"
-          ? "Meeting Schedule"
-          : "Online Service",
-      customServiceDescription: formData.customServiceDescription || null,
-      meetingDate:
-        formData.selectedDate && formData.selectedTime
-          ? `${new Date(formData.selectedDate).toDateString()} at ${formData.selectedTime}`
-          : null,
-      paymentMethod: formData.paymentMethod || "Online Payment",
-      transactionFee: calculateTransactionFee(
-        amount || paymentDetails.amount || 100,
-        currency || paymentDetails.currency || "USD",
-      ),
-    }
-
-    setReceiptData(receiptData)
-
-    // Clear stored data after use
-    localStorage.removeItem("paymentFormData")
-    localStorage.removeItem("paymentDetails")
-  }, [searchParams])
+  }, [])
 
   const calculateTransactionFee = (amount, currency) => {
     const numAmount = Number.parseFloat(amount) || 0
@@ -103,13 +117,11 @@ export default function Receipt() {
       const pageWidth = doc.internal.pageSize.width
       const pageHeight = doc.internal.pageSize.height
 
-      // Colors
       const primaryColor = [31, 41, 55] // #1f2937
       const accentColor = [139, 92, 246] // #8b5cf6
       const grayColor = [107, 114, 128] // #6b7280
       const lightGrayColor = [243, 244, 246] // #f3f4f6
 
-      // Header with company branding
       doc.setFillColor(...primaryColor)
       doc.rect(0, 0, pageWidth, 50, "F")
 
@@ -122,20 +134,17 @@ export default function Receipt() {
       doc.setFont("helvetica", "normal")
       doc.text("Your Digital Partner", 20, 35)
 
-      // Receipt title
       doc.setTextColor(...primaryColor)
       doc.setFontSize(20)
       doc.setFont("helvetica", "bold")
       doc.text("PAYMENT RECEIPT", 20, 70)
 
-      // Receipt ID and status
       doc.setFontSize(10)
       doc.setFont("helvetica", "normal")
       doc.setTextColor(...grayColor)
       doc.text(`Receipt ID: ${receiptData.receiptId}`, 20, 80)
       doc.text(`Payment ID: ${receiptData.paymentId}`, 20, 88)
 
-      // Status badge
       doc.setFillColor(16, 185, 129) // Green for completed
       doc.roundedRect(pageWidth - 60, 65, 40, 15, 3, 3, "F")
       doc.setTextColor(255, 255, 255)
@@ -143,7 +152,6 @@ export default function Receipt() {
       doc.setFont("helvetica", "bold")
       doc.text(receiptData.status.toUpperCase(), pageWidth - 55, 75)
 
-      // Customer information section
       let yPos = 110
       doc.setFillColor(...lightGrayColor)
       doc.rect(20, yPos, pageWidth - 40, 60, "F")
@@ -173,7 +181,6 @@ export default function Receipt() {
         doc.setTextColor(...grayColor)
       })
 
-      // Service details section
       yPos += 80
       doc.setFillColor(...lightGrayColor)
       doc.rect(20, yPos, pageWidth - 40, receiptData.meetingDate ? 50 : 40, "F")
@@ -202,7 +209,6 @@ export default function Receipt() {
         doc.setTextColor(...grayColor)
       })
 
-      // Payment summary section
       yPos += receiptData.meetingDate ? 70 : 60
       doc.setFillColor(...accentColor)
       doc.rect(20, yPos, pageWidth - 40, 50, "F")
@@ -227,7 +233,6 @@ export default function Receipt() {
         doc.text(value, 70, lineY)
       })
 
-      // Total amount highlight
       yPos += 60
       doc.setFillColor(...primaryColor)
       doc.rect(20, yPos, pageWidth - 40, 25, "F")
@@ -243,7 +248,6 @@ export default function Receipt() {
         yPos + 15,
       )
 
-      // Footer
       yPos = pageHeight - 40
       doc.setTextColor(...grayColor)
       doc.setFontSize(9)
@@ -252,11 +256,9 @@ export default function Receipt() {
       doc.text(`Generated on ${new Date().toLocaleString()}`, 20, yPos + 8)
       doc.text("This is a computer-generated receipt.", 20, yPos + 16)
 
-      // Company contact info
       doc.text("Contact: webitya@gmail.com", pageWidth - 80, yPos)
       doc.text("Website: webitya.com", pageWidth - 80, yPos + 8)
 
-      // Save the PDF
       doc.save(`Webitya-Receipt-${receiptData.receiptId}.pdf`)
     } catch (error) {
       console.error("PDF generation error:", error)
@@ -278,13 +280,32 @@ export default function Receipt() {
         console.log("Error sharing:", error)
       }
     } else {
-      // Fallback: copy to clipboard
       navigator.clipboard.writeText(window.location.href)
       alert("Receipt link copied to clipboard!")
     }
   }
 
-  if (!receiptData) {
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto p-6">
+          <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-10 h-10 text-red-600" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Receipt Not Available</h1>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => router.push("/")}
+            className="bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-md font-medium"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -307,7 +328,6 @@ export default function Receipt() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Receipt */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-lg border-0">
               <div className="text-center p-6 border-b border-gray-200">
@@ -322,7 +342,6 @@ export default function Receipt() {
                 </div>
               </div>
               <div className="p-6 space-y-8">
-                {/* Customer Information */}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
                     <FileText className="w-5 h-5 mr-2 text-purple-600" />
@@ -356,7 +375,6 @@ export default function Receipt() {
                   </div>
                 </div>
 
-                {/* Service Details */}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">Service Details</h3>
                   <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
@@ -390,7 +408,6 @@ export default function Receipt() {
                   </div>
                 </div>
 
-                {/* Payment Summary */}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">Payment Summary</h3>
                   <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
@@ -429,7 +446,6 @@ export default function Receipt() {
                   </div>
                 </div>
 
-                {/* Email Confirmation */}
                 <div className="bg-gray-100 p-4 rounded-lg border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
                     <Mail className="w-5 h-5 text-gray-600" />
@@ -443,7 +459,6 @@ export default function Receipt() {
             </div>
           </div>
 
-          {/* Actions Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-lg border-0 sticky top-4">
               <div className="p-6 border-b border-gray-200">
@@ -468,7 +483,7 @@ export default function Receipt() {
                 </button>
 
                 <button
-                  onClick={() => (window.location.href = "/")}
+                  onClick={() => router.push("/")}
                   className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-3 px-4 rounded-md font-medium"
                 >
                   Back to Home
