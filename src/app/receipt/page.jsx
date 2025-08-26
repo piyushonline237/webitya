@@ -47,12 +47,6 @@ export default function Receipt() {
         paymentDetails = JSON.parse(storedPaymentDetails)
       }
 
-      if (!formData.name || !formData.email) {
-        setError("Receipt data not found. Please complete payment again.")
-        setIsLoading(false)
-        return
-      }
-
       const receiptData = {
         receiptId: `WEB-${Date.now()}`,
         paymentId: paymentId,
@@ -69,8 +63,8 @@ export default function Receipt() {
         amount: amount || paymentDetails.amount || "0",
         currency: currency || paymentDetails.currency || "USD",
         status: "Completed",
-        customerName: formData.name,
-        customerEmail: formData.email,
+        customerName: formData.name || "Customer",
+        customerEmail: formData.email || "customer@example.com",
         customerPhone: formData.phone || "Not provided",
         company: formData.company || null,
         country: formData.country || null,
@@ -80,7 +74,9 @@ export default function Receipt() {
             : formData.selectedService.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())
           : type === "meeting"
             ? "Meeting Schedule"
-            : "Online Service",
+            : type === "service"
+              ? "Online Service"
+              : "Digital Service",
         customServiceDescription: formData.customServiceDescription || null,
         meetingDate:
           formData.selectedDate && formData.selectedTime
@@ -96,8 +92,8 @@ export default function Receipt() {
       setReceiptData(receiptData)
       setIsLoading(false)
 
-      localStorage.removeItem("paymentFormData")
-      localStorage.removeItem("paymentDetails")
+      if (storedFormData) localStorage.removeItem("paymentFormData")
+      if (storedPaymentDetails) localStorage.removeItem("paymentDetails")
     } catch (error) {
       console.error("Error loading receipt data:", error)
       setError("Failed to load receipt data. Please try again.")
