@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { CheckCircle, Download, Mail, Calendar, FileText, AlertCircle } from "lucide-react"
-import { downloadReceipt } from "@/lib/generate-receipt-pdf"
+import { downloadReceipt } from "../../lib/receipt-generator"
 
 export default function Receipt() {
   const searchParams = useSearchParams()
