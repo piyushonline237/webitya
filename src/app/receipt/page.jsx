@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { CheckCircle, Download, Mail, Calendar, FileText, Share2, AlertCircle } from "lucide-react"
+import { CheckCircle, Download, Mail, Calendar, FileText, AlertCircle } from "lucide-react"
 import { downloadReceipt } from "../../lib/receipt-generator"
 
 export default function Receipt() {
@@ -21,6 +21,13 @@ export default function Receipt() {
 
     if (!paymentId || !amount || !currency) {
       setError("Invalid receipt access. Payment information missing.")
+      setIsLoading(false)
+      return
+    }
+
+    const viewedReceipts = JSON.parse(localStorage.getItem("viewedReceipts") || "[]")
+    if (viewedReceipts.includes(paymentId)) {
+      setError("This receipt has already been viewed and is no longer accessible for security reasons.")
       setIsLoading(false)
       return
     }
@@ -75,6 +82,9 @@ export default function Receipt() {
       setReceiptData(baseReceiptData)
       setIsLoading(false)
 
+      viewedReceipts.push(paymentId)
+      localStorage.setItem("viewedReceipts", JSON.stringify(viewedReceipts))
+
       if (storedReceiptData) {
         localStorage.removeItem("receiptData")
       }
@@ -106,23 +116,6 @@ export default function Receipt() {
       alert("Failed to generate PDF. Please try again.")
     } finally {
       setIsGeneratingPDF(false)
-    }
-  }
-
-  const shareReceipt = async () => {
-    if (navigator.share && receiptData) {
-      try {
-        await navigator.share({
-          title: "Payment Receipt - Webitya",
-          text: `Payment receipt for ${receiptData.service} - ${receiptData.currency} ${receiptData.amount}`,
-          url: window.location.href,
-        })
-      } catch (error) {
-        console.log("Error sharing:", error)
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.href)
-      alert("Receipt link copied to clipboard!")
     }
   }
 
@@ -166,6 +159,11 @@ export default function Receipt() {
           </div>
           <h1 className="text-4xl font-bold text-gray-800 mb-2">Payment Successful!</h1>
           <p className="text-lg text-gray-600">Your payment has been processed successfully</p>
+          <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg max-w-md mx-auto">
+            <p className="text-sm text-amber-800">
+              <strong>Security Notice:</strong> This receipt can only be viewed once for security purposes.
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -313,14 +311,6 @@ export default function Receipt() {
                 >
                   <Download className="w-4 h-4 mr-2" />
                   {isGeneratingPDF ? "Generating..." : "Download PDF"}
-                </button>
-
-                <button
-                  onClick={shareReceipt}
-                  className="w-full border border-gray-300 hover:bg-gray-50 bg-white text-gray-800 py-3 px-4 rounded-md font-medium flex items-center justify-center"
-                >
-                  <Share2 className="w-4 h-4 mr-2" />
-                  Share Receipt
                 </button>
 
                 <button

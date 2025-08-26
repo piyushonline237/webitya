@@ -6,54 +6,63 @@ export const generateReceiptPDF = (receiptData) => {
   const pageWidth = doc.internal.pageSize.width
   const pageHeight = doc.internal.pageSize.height
 
-  // Company colors
-  const primaryColor = [31, 41, 55] // #1f2937
-  const accentColor = [139, 92, 246] // #8b5cf6
-  const successColor = [16, 185, 129] // #10b981
-  const grayColor = [107, 114, 128] // #6b7280
-  const lightGrayColor = [243, 244, 246] // #f3f4f6
+  const primaryColor = [31, 41, 55] // #1f2937 - Dark gray
+  const accentColor = [99, 102, 241] // #6366f1 - Indigo
+  const successColor = [16, 185, 129] // #10b981 - Green
+  const grayColor = [75, 85, 99] // #4b5563 - Medium gray
+  const lightGrayColor = [249, 250, 251] // #f9fafb - Very light gray
 
-  // Header section with branding
   doc.setFillColor(...primaryColor)
-  doc.rect(0, 0, pageWidth, 60, "F")
+  doc.rect(0, 0, pageWidth, 70, "F")
 
-  // Company logo area (text-based)
+  // Company logo and branding
   doc.setTextColor(255, 255, 255)
-  doc.setFontSize(32)
+  doc.setFontSize(36)
   doc.setFont("helvetica", "bold")
-  doc.text("WEBITYA", 20, 30)
+  doc.text("WEBITYA", 20, 35)
 
-  doc.setFontSize(14)
+  doc.setFontSize(12)
   doc.setFont("helvetica", "normal")
-  doc.text("Your Digital Partner", 20, 42)
+  doc.text("Webitya Web Services & ROI Agency", 20, 48)
+  doc.text("Your Trusted Digital Partner", 20, 58)
 
-  // Receipt watermark
+  // Professional receipt badge
+  doc.setFillColor(...accentColor)
+  doc.roundedRect(pageWidth - 80, 15, 60, 25, 5, 5, "F")
+  doc.setTextColor(255, 255, 255)
   doc.setFontSize(10)
-  doc.text("OFFICIAL RECEIPT", pageWidth - 50, 25)
-  doc.text(`#${receiptData.receiptId}`, pageWidth - 50, 35)
+  doc.setFont("helvetica", "bold")
+  doc.text("OFFICIAL", pageWidth - 65, 25)
+  doc.text("RECEIPT", pageWidth - 65, 33)
+
+  // Receipt ID
+  doc.setFontSize(8)
+  doc.text(`#${receiptData.receiptId}`, pageWidth - 65, 45)
 
   // Main content area
-  let yPosition = 80
+  let yPosition = 90
 
-  // Receipt title
+  // Receipt title with enhanced styling
   doc.setTextColor(...primaryColor)
-  doc.setFontSize(24)
+  doc.setFontSize(28)
   doc.setFont("helvetica", "bold")
   doc.text("PAYMENT RECEIPT", 20, yPosition)
 
-  // Status badge
+  // Status badge with better positioning
   doc.setFillColor(...successColor)
-  doc.roundedRect(pageWidth - 70, yPosition - 15, 50, 20, 5, 5, "F")
+  doc.roundedRect(pageWidth - 70, yPosition - 18, 50, 22, 5, 5, "F")
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(12)
   doc.setFont("helvetica", "bold")
-  doc.text("PAID", pageWidth - 55, yPosition - 3)
+  doc.text("PAID", pageWidth - 55, yPosition - 5)
 
-  yPosition += 30
+  yPosition += 35
 
-  // Customer information section
   doc.setFillColor(...lightGrayColor)
-  doc.rect(20, yPosition, pageWidth - 40, 70, "F")
+  doc.rect(20, yPosition, pageWidth - 40, 75, "F")
+  doc.setDrawColor(...grayColor)
+  doc.setLineWidth(0.5)
+  doc.rect(20, yPosition, pageWidth - 40, 75)
 
   doc.setTextColor(...primaryColor)
   doc.setFontSize(16)
@@ -73,21 +82,22 @@ export const generateReceiptPDF = (receiptData) => {
   ]
 
   customerDetails.forEach(([label, value], index) => {
-    const lineY = yPosition + 25 + index * 10
+    const lineY = yPosition + 28 + index * 10
     doc.text(label, 25, lineY)
     doc.setTextColor(...primaryColor)
     doc.setFont("helvetica", "bold")
-    doc.text(value, 80, lineY)
+    doc.text(value, 85, lineY)
     doc.setTextColor(...grayColor)
     doc.setFont("helvetica", "normal")
   })
 
-  yPosition += 90
+  yPosition += 95
 
-  // Service details section
   doc.setFillColor(...lightGrayColor)
-  const serviceHeight = receiptData.meetingDate ? 80 : 60
+  const serviceHeight = receiptData.meetingDate ? 85 : 65
   doc.rect(20, yPosition, pageWidth - 40, serviceHeight, "F")
+  doc.setDrawColor(...grayColor)
+  doc.rect(20, yPosition, pageWidth - 40, serviceHeight)
 
   doc.setTextColor(...primaryColor)
   doc.setFontSize(16)
@@ -101,80 +111,96 @@ export const generateReceiptPDF = (receiptData) => {
   const serviceDetails = [
     ["Service:", receiptData.service],
     ...(receiptData.customServiceDescription ? [["Description:", receiptData.customServiceDescription]] : []),
-    ...(receiptData.meetingDate ? [["Meeting:", receiptData.meetingDate]] : []),
+    ...(receiptData.meetingDate ? [["Meeting Date:", receiptData.meetingDate]] : []),
     ["Payment Method:", receiptData.paymentMethod],
-    ["Transaction Date:", `${receiptData.date} ${receiptData.time}`],
+    ["Transaction Date:", `${receiptData.date} at ${receiptData.time}`],
   ]
 
   serviceDetails.forEach(([label, value], index) => {
-    const lineY = yPosition + 25 + index * 10
+    const lineY = yPosition + 28 + index * 10
     doc.text(label, 25, lineY)
     doc.setTextColor(...primaryColor)
     doc.setFont("helvetica", "bold")
-    doc.text(value, 80, lineY)
+    // Handle long text wrapping
+    const maxWidth = pageWidth - 110
+    const splitText = doc.splitTextToSize(value, maxWidth)
+    doc.text(splitText, 85, lineY)
     doc.setTextColor(...grayColor)
     doc.setFont("helvetica", "normal")
   })
 
   yPosition += serviceHeight + 20
 
-  // Payment summary section
   doc.setFillColor(...accentColor)
-  doc.rect(20, yPosition, pageWidth - 40, 60, "F")
+  doc.rect(20, yPosition, pageWidth - 40, 70, "F")
 
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(16)
   doc.setFont("helvetica", "bold")
-  doc.text("PAYMENT SUMMARY", 25, yPosition + 15)
+  doc.text("PAYMENT SUMMARY", 25, yPosition + 18)
 
-  doc.setFontSize(12)
+  doc.setFontSize(11)
   doc.setFont("helvetica", "normal")
 
   const paymentSummary = [
     ["Subtotal:", `${receiptData.currency} ${Number.parseFloat(receiptData.amount).toFixed(2)}`],
     ["Transaction Fee:", `${receiptData.currency} ${receiptData.transactionFee}`],
     ["Payment ID:", receiptData.paymentId],
+    ["Transaction Status:", "Completed Successfully"],
   ]
 
   paymentSummary.forEach(([label, value], index) => {
-    const lineY = yPosition + 25 + index * 10
+    const lineY = yPosition + 30 + index * 10
     doc.text(label, 25, lineY)
+    doc.setFont("helvetica", "bold")
     doc.text(value, 120, lineY)
+    doc.setFont("helvetica", "normal")
   })
 
-  yPosition += 80
+  yPosition += 90
 
-  // Total amount highlight
   doc.setFillColor(...primaryColor)
-  doc.rect(20, yPosition, pageWidth - 40, 30, "F")
+  doc.rect(20, yPosition, pageWidth - 40, 35, "F")
 
   doc.setTextColor(255, 255, 255)
-  doc.setFontSize(18)
+  doc.setFontSize(16)
   doc.setFont("helvetica", "bold")
-  doc.text("TOTAL AMOUNT PAID:", 25, yPosition + 20)
+  doc.text("TOTAL AMOUNT PAID:", 25, yPosition + 22)
 
-  doc.setFontSize(24)
-  doc.text(
-    `${receiptData.currency} ${Number.parseFloat(receiptData.amount).toLocaleString()}`,
-    pageWidth - 100,
-    yPosition + 20,
-  )
+  doc.setFontSize(22)
+  doc.setFont("helvetica", "bold")
+  const totalAmount = `${receiptData.currency} ${Number.parseFloat(receiptData.amount).toLocaleString()}`
+  doc.text(totalAmount, pageWidth - 20 - doc.getTextWidth(totalAmount), yPosition + 22)
 
-  yPosition += 50 // Move past the total amount section
+  yPosition += 55
 
-  // Footer section - ensure proper spacing from content above
   doc.setTextColor(...grayColor)
   doc.setFontSize(10)
   doc.setFont("helvetica", "normal")
 
+  // Thank you message
+  doc.setFont("helvetica", "bold")
   doc.text("Thank you for choosing Webitya!", 20, yPosition)
-  doc.text(`Receipt generated on: ${new Date().toLocaleString()}`, 20, yPosition + 10)
-  doc.text("This is a computer-generated receipt and does not require a signature.", 20, yPosition + 20)
+  doc.setFont("helvetica", "normal")
 
-  // Contact information
-  doc.text("Questions? Contact us:", pageWidth - 80, yPosition)
-  doc.text("Email: webitya@gmail.com", pageWidth - 80, yPosition + 10)
-  doc.text("Website: webitya.com", pageWidth - 80, yPosition + 20)
+  // Receipt details
+  doc.text(`Receipt generated on: ${new Date().toLocaleString()}`, 20, yPosition + 12)
+  doc.text("This is a computer-generated receipt and does not require a signature.", 20, yPosition + 24)
+
+  // Contact information - right aligned
+  doc.setFont("helvetica", "bold")
+  doc.text("Questions? Contact us:", pageWidth - 85, yPosition)
+  doc.setFont("helvetica", "normal")
+  doc.text("Email: webitya@gmail.com", pageWidth - 85, yPosition + 12)
+  doc.text("Website: webitya.com", pageWidth - 85, yPosition + 24)
+
+  doc.setDrawColor(...grayColor)
+  doc.setLineWidth(0.5)
+  doc.line(20, yPosition + 35, pageWidth - 20, yPosition + 35)
+
+  doc.setFontSize(8)
+  doc.setTextColor(...grayColor)
+  doc.text("© 2025 Webitya Web Services & ROI Agency. All rights reserved.", 20, yPosition + 45)
 
   return doc
 }
