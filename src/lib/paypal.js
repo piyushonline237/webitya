@@ -22,28 +22,46 @@ export const getPayPalAccessToken = async () => {
 }
 
 export const createPayPalOrder = async (amount, currency = "USD") => {
-  const accessToken = await getPayPalAccessToken()
+  try {
+    const accessToken = await getPayPalAccessToken()
 
-  const response = await fetch(`${paypalConfig.base_url}/v2/checkout/orders`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      intent: "CAPTURE",
-      purchase_units: [
-        {
-          amount: {
-            currency_code: currency,
-            value: amount.toString(),
+    const response = await fetch(`${paypalConfig.base_url}/v2/checkout/orders`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        intent: "CAPTURE",
+        purchase_units: [
+          {
+            amount: {
+              currency_code: currency,
+              value: amount.toString(),
+            },
           },
+        ],
+        application_context: {
+          return_url: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/api/paypal-success`,
+          cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/api/paypal-cancel`,
+          brand_name: "WEBITYA",
+          landing_page: "BILLING",
+          user_action: "PAY_NOW",
         },
-      ],
-    }),
-  })
+      }),
+    })
 
-  return await response.json()
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(`PayPal API Error: ${data.error || data.message || "Unknown error"}`)
+    }
+
+    return data
+  } catch (error) {
+    console.error("PayPal order creation error:", error)
+    throw error
+  }
 }
 
 export const capturePayPalOrder = async (orderId) => {
