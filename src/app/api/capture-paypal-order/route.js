@@ -1,29 +1,37 @@
 import { NextResponse } from "next/server"
-import { capturePayPalOrder } from "@/lib/paypal"
-import { sendPaymentConfirmationEmail, sendAdminNotificationEmail } from "@/lib/email"
+import { capturePayPalOrder } from "../../../lib/paypal"
 
 export async function POST(request) {
   try {
     const { orderId, userDetails, paymentDetails } = await request.json()
 
+    console.log("[v0] Capturing PayPal order:", orderId)
+
     const captureData = await capturePayPalOrder(orderId)
 
+    console.log("[v0] PayPal capture result:", captureData)
+
     if (captureData.status === "COMPLETED") {
-      // Send confirmation email to user
-      await sendPaymentConfirmationEmail(userDetails.email, {
-        ...paymentDetails,
-        paymentId: captureData.id,
-        name: userDetails.name,
-      })
-
-      // Send notification email to admin
-      await sendAdminNotificationEmail({
-        ...userDetails,
-        ...paymentDetails,
+      const receiptData = {
+        payment_id: captureData.id,
+        order_id: orderId,
+        type: paymentDetails.type || "service",
+        amount: paymentDetails.amount,
+        currency: paymentDetails.currency,
+        service: paymentDetails.service,
+        customerName: userDetails.name,
+        customerEmail: userDetails.email,
+        customerPhone: userDetails.phone,
         paymentMethod: "PayPal",
-      })
+        timestamp: new Date().toISOString(),
+      }
 
-      return NextResponse.json({ success: true, captureData })
+      return NextResponse.json({
+        success: true,
+        captureData,
+        receiptData,
+        redirectUrl: `/receipt?payment_id=${captureData.id}&type=${paymentDetails.type || "service"}&amount=${paymentDetails.amount}&currency=${paymentDetails.currency}`,
+      })
     } else {
       return NextResponse.json({ success: false, error: "Payment capture failed" })
     }
