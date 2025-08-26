@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { CheckCircle, Download, Mail, Calendar, FileText, AlertCircle } from "lucide-react"
 import { downloadReceipt } from "../../lib/receipt-generator"
+import Footer from "@/components/FooterEl"
 
 export default function Receipt() {
   const searchParams = useSearchParams()
@@ -204,6 +205,8 @@ export default function Receipt() {
   }
 
   return (
+  <>
+  
     <div className="min-h-screen bg-gray-50 py-4 px-4 lg:py-6">
       <div className="max-w-6xl mx-auto h-full">
         <div className="text-center mb-4 lg:mb-6">
@@ -385,5 +388,7 @@ export default function Receipt() {
         </div>
       </div>
     </div>
+    <Footer/>
+  </>
   )
 }
