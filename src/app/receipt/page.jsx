@@ -23,14 +23,29 @@ export default function Receipt() {
     const fingerprint = [
       navigator.userAgent,
       navigator.language,
+      navigator.languages?.join(",") || "",
       screen.width + "x" + screen.height,
+      screen.colorDepth,
       new Date().getTimezoneOffset(),
       canvas.toDataURL(),
       sessionStorage.length,
       localStorage.length,
+      navigator.hardwareConcurrency || 0,
+      navigator.deviceMemory || 0,
+      navigator.platform,
+      navigator.cookieEnabled,
+      window.devicePixelRatio || 1,
     ].join("|")
 
-    return btoa(fingerprint).slice(0, 32)
+    return btoa(fingerprint).slice(0, 48) // Longer fingerprint for better security
+  }
+
+  const isValidAccess = (accessData, currentFingerprint) => {
+    const now = Date.now()
+    const accessTime = accessData.timestamp || 0
+    const maxAge = 24 * 60 * 60 * 1000 // 24 hours max validity
+
+    return accessData.fingerprint === currentFingerprint && now - accessTime < maxAge && !accessData.viewed
   }
 
   useEffect(() => {
@@ -53,18 +68,8 @@ export default function Receipt() {
     if (storedReceiptAccess) {
       const accessData = JSON.parse(storedReceiptAccess)
 
-      // Check if accessed from different browser/session
-      if (accessData.fingerprint !== currentFingerprint || !sessionReceiptAccess) {
-        setError(
-          "Security Alert: This receipt has been accessed from another browser or session. Access denied for security reasons.",
-        )
-        setIsLoading(false)
-        return
-      }
-
-      // Check if already viewed in this session
-      if (accessData.viewed) {
-        setError("This receipt has already been viewed and is no longer accessible for security reasons.")
+      if (!isValidAccess(accessData, currentFingerprint) || !sessionReceiptAccess) {
+        setError("Access denied. This receipt is no longer available for security reasons.")
         setIsLoading(false)
         return
       }
@@ -128,12 +133,13 @@ export default function Receipt() {
         fingerprint: currentFingerprint,
         viewed: true,
         timestamp: Date.now(),
+        userAgent: navigator.userAgent.slice(0, 100), // Store partial UA for verification
+        screenRes: `${screen.width}x${screen.height}`,
       }
 
       localStorage.setItem(receiptKey, JSON.stringify(accessData))
       sessionStorage.setItem(receiptKey, "accessed")
 
-      // Remove receipt data after viewing
       localStorage.removeItem("receiptData")
     } catch (error) {
       console.error("Error loading receipt data:", error)
@@ -168,16 +174,16 @@ export default function Receipt() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto p-6">
-          <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-10 h-10 text-red-600" />
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="text-center max-w-md mx-auto">
+          <div className="w-16 h-16 lg:w-16 lg:h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8 text-red-600" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-2">Receipt Not Available</h1>
-          <p className="text-gray-600 mb-6">{error}</p>
+          <h1 className="text-xl lg:text-3xl font-bold text-gray-800 mb-2">Receipt Not Available</h1>
+          <p className="text-gray-600 mb-6 text-sm">{error}</p>
           <button
             onClick={() => router.push("/")}
-            className="bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-md font-medium"
+            className="bg-gray-800 hover:bg-gray-700 text-white px-6 py-2 rounded-md font-medium"
           >
             Back to Home
           </button>
@@ -190,7 +196,7 @@ export default function Receipt() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-800 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-800 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading receipt...</p>
         </div>
       </div>
@@ -198,95 +204,90 @@ export default function Receipt() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-10 h-10 text-green-600" />
+    <div className="min-h-screen bg-gray-50 py-4 px-4 lg:py-6">
+      <div className="max-w-6xl mx-auto h-full">
+        <div className="text-center mb-4 lg:mb-6">
+          <div className="w-12 h-12 lg:w-16 lg:h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <CheckCircle className="w-6 h-6 lg:w-8 lg:h-8 text-green-600" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Payment Successful!</h1>
-          <p className="text-lg text-gray-600">Your payment has been processed successfully</p>
-          <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg max-w-md mx-auto">
-            <p className="text-sm text-amber-800">
-              <strong>Security Notice:</strong> This receipt can only be viewed once for security purposes.
-            </p>
-          </div>
+          <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 mb-1">Payment Successful!</h1>
+          <p className="text-gray-600">Your payment has been processed successfully</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-lg border-0">
-              <div className="text-center p-6 border-b border-gray-200">
-                <div className="flex items-center justify-between mb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6 h-full">
+          <div className="lg:col-span-3">
+            <div className="bg-white rounded-lg shadow-lg border-0 h-full">
+              <div className="p-4 lg:p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-2xl font-semibold text-gray-800">Payment Receipt</h2>
-                    <p className="text-sm text-gray-600 mt-1">Receipt ID: {receiptData.receiptId}</p>
+                    <h2 className="text-xl lg:text-2xl font-semibold text-gray-800">Payment Receipt</h2>
+                    <p className="text-xs lg:text-sm text-gray-600 mt-1">Receipt ID: {receiptData.receiptId}</p>
                   </div>
-                  <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
                     {receiptData.status}
                   </span>
                 </div>
               </div>
-              <div className="p-6 space-y-8">
+              <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                    <FileText className="w-5 h-5 mr-2 text-purple-600" />
+                  <h3 className="text-base lg:text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                    <FileText className="w-4 h-4 mr-2 text-purple-600" />
                     Customer Information
                   </h3>
-                  <div className="bg-gray-100 rounded-lg p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-gray-50 rounded-lg p-3 lg:p-4 grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Name</p>
-                      <p className="text-gray-800 font-semibold">{receiptData.customerName}</p>
+                      <p className="text-xs font-medium text-gray-600">Name</p>
+                      <p className="text-sm text-gray-800 font-semibold">{receiptData.customerName}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Email</p>
-                      <p className="text-gray-800 font-semibold">{receiptData.customerEmail}</p>
+                      <p className="text-xs font-medium text-gray-600">Email</p>
+                      <p className="text-sm text-gray-800 font-semibold break-all">{receiptData.customerEmail}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Phone</p>
-                      <p className="text-gray-800 font-semibold">{receiptData.customerPhone}</p>
+                      <p className="text-xs font-medium text-gray-600">Phone</p>
+                      <p className="text-sm text-gray-800 font-semibold">{receiptData.customerPhone}</p>
                     </div>
                     {receiptData.company && (
                       <div>
-                        <p className="text-sm font-medium text-gray-600">Company</p>
-                        <p className="text-gray-800 font-semibold">{receiptData.company}</p>
+                        <p className="text-xs font-medium text-gray-600">Company</p>
+                        <p className="text-sm text-gray-800 font-semibold">{receiptData.company}</p>
                       </div>
                     )}
                     {receiptData.country && (
                       <div>
-                        <p className="text-sm font-medium text-gray-600">Country</p>
-                        <p className="text-gray-800 font-semibold">{receiptData.country}</p>
+                        <p className="text-xs font-medium text-gray-600">Country</p>
+                        <p className="text-sm text-gray-800 font-semibold">{receiptData.country}</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Service Details</h3>
-                  <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <h3 className="text-base lg:text-lg font-semibold text-gray-800 mb-3">Service Details</h3>
+                  <div className="bg-purple-50 rounded-lg p-3 lg:p-4 border border-purple-200">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <p className="text-sm font-medium text-gray-600">Service</p>
-                        <p className="text-gray-800 font-semibold">{receiptData.service}</p>
+                        <p className="text-xs font-medium text-gray-600">Service</p>
+                        <p className="text-sm text-gray-800 font-semibold">{receiptData.service}</p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-600">Payment Method</p>
-                        <p className="text-gray-800 font-semibold capitalize">{receiptData.paymentMethod}</p>
+                        <p className="text-xs font-medium text-gray-600">Payment Method</p>
+                        <p className="text-sm text-gray-800 font-semibold capitalize">{receiptData.paymentMethod}</p>
                       </div>
                     </div>
                     {receiptData.customServiceDescription && (
-                      <div className="mt-4">
-                        <p className="text-sm font-medium text-gray-600">Description</p>
-                        <p className="text-gray-800">{receiptData.customServiceDescription}</p>
+                      <div className="mt-3">
+                        <p className="text-xs font-medium text-gray-600">Description</p>
+                        <p className="text-sm text-gray-800">{receiptData.customServiceDescription}</p>
                       </div>
                     )}
                     {receiptData.meetingDate && (
-                      <div className="mt-4 bg-purple-100 p-3 rounded-lg border border-purple-300">
+                      <div className="mt-3 bg-purple-100 p-2 rounded-lg border border-purple-300">
                         <div className="flex items-center space-x-2">
-                          <Calendar className="w-5 h-5 text-purple-600" />
+                          <Calendar className="w-4 h-4 text-purple-600" />
                           <div>
-                            <p className="text-sm font-medium text-purple-600">Scheduled Meeting</p>
-                            <p className="text-purple-600 font-semibold">{receiptData.meetingDate}</p>
+                            <p className="text-xs font-medium text-purple-600">Scheduled Meeting</p>
+                            <p className="text-sm text-purple-600 font-semibold">{receiptData.meetingDate}</p>
                           </div>
                         </div>
                       </div>
@@ -295,35 +296,35 @@ export default function Receipt() {
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Payment Summary</h3>
-                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div className="space-y-3">
+                  <h3 className="text-base lg:text-lg font-semibold text-gray-800 mb-3">Payment Summary</h3>
+                  <div className="bg-gray-50 rounded-lg p-3 lg:p-4 border border-gray-200">
+                    <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Amount</span>
-                        <span className="text-gray-800 font-semibold">
+                        <span className="text-sm text-gray-600">Amount</span>
+                        <span className="text-sm text-gray-800 font-semibold">
                           {receiptData.currency} {Number.parseFloat(receiptData.amount).toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Transaction Fee</span>
-                        <span className="text-gray-800">
+                        <span className="text-sm text-gray-600">Transaction Fee</span>
+                        <span className="text-sm text-gray-800">
                           {receiptData.currency} {receiptData.transactionFee}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Payment ID</span>
-                        <span className="text-gray-800 font-mono text-sm">{receiptData.paymentId}</span>
+                        <span className="text-sm text-gray-600">Payment ID</span>
+                        <span className="text-xs text-gray-800 font-mono break-all">{receiptData.paymentId}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Date & Time</span>
-                        <span className="text-gray-800">
+                        <span className="text-sm text-gray-600">Date & Time</span>
+                        <span className="text-sm text-gray-800">
                           {receiptData.date} at {receiptData.time}
                         </span>
                       </div>
-                      <div className="border-t border-gray-300 pt-3">
+                      <div className="border-t border-gray-300 pt-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-lg font-semibold text-gray-800">Total Paid</span>
-                          <span className="text-2xl font-bold text-gray-800">
+                          <span className="text-base font-semibold text-gray-800">Total Paid</span>
+                          <span className="text-lg font-bold text-gray-800">
                             {receiptData.currency} {Number.parseFloat(receiptData.amount).toLocaleString()}
                           </span>
                         </div>
@@ -332,12 +333,12 @@ export default function Receipt() {
                   </div>
                 </div>
 
-                <div className="bg-gray-100 p-4 rounded-lg border border-gray-200">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <Mail className="w-5 h-5 text-gray-600" />
-                    <p className="text-sm font-medium text-gray-800">Email Confirmation</p>
+                <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                  <div className="flex items-center space-x-2 mb-1">
+                    <Mail className="w-4 h-4 text-blue-600" />
+                    <p className="text-sm font-medium text-blue-800">Email Confirmation</p>
                   </div>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-xs text-blue-700">
                     A confirmation email has been sent to {receiptData.customerEmail}
                   </p>
                 </div>
@@ -347,14 +348,14 @@ export default function Receipt() {
 
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-lg border-0 sticky top-4">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-800">Actions</h2>
+              <div className="p-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-800">Actions</h2>
               </div>
-              <div className="p-6 space-y-4">
+              <div className="p-4 space-y-3">
                 <button
                   onClick={generateProfessionalPDF}
                   disabled={isGeneratingPDF}
-                  className="w-full bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-md font-medium flex items-center justify-center"
+                  className="w-full bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2.5 px-4 rounded-md font-medium flex items-center justify-center text-sm"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   {isGeneratingPDF ? "Generating..." : "Download PDF"}
@@ -362,19 +363,19 @@ export default function Receipt() {
 
                 <button
                   onClick={() => router.push("/")}
-                  className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-3 px-4 rounded-md font-medium"
+                  className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-2.5 px-4 rounded-md font-medium text-sm"
                 >
                   Back to Home
                 </button>
 
-                <div className="pt-4 border-t border-gray-200">
-                  <h4 className="font-semibold text-gray-800 mb-2">Need Help?</h4>
-                  <p className="text-sm text-gray-600 mb-3">Contact us if you have any questions about your payment.</p>
+                <div className="pt-3 border-t border-gray-200">
+                  <h4 className="font-semibold text-gray-800 mb-2 text-sm">Need Help?</h4>
+                  <p className="text-xs text-gray-600 mb-3">Contact us if you have any questions about your payment.</p>
                   <button
                     onClick={() => (window.location.href = "mailto:webitya@gmail.com")}
-                    className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-2 px-4 rounded-md font-medium text-sm flex items-center justify-center"
+                    className="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 py-2 px-4 rounded-md font-medium text-xs flex items-center justify-center"
                   >
-                    <Mail className="w-4 h-4 mr-2" />
+                    <Mail className="w-3 h-3 mr-2" />
                     Contact Support
                   </button>
                 </div>
