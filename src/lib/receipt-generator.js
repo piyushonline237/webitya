@@ -160,8 +160,9 @@ export const generateReceiptPDF = (receiptData) => {
     yPosition + 20,
   )
 
-  // Footer section
-  yPosition = pageHeight - 50
+  yPosition += 50 // Move past the total amount section
+
+  // Footer section - ensure proper spacing from content above
   doc.setTextColor(...grayColor)
   doc.setFontSize(10)
   doc.setFont("helvetica", "normal")
