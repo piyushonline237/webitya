@@ -1,19 +1,27 @@
 import { NextResponse } from "next/server"
-import { createPayPalOrder } from "../../../lib/paypal"
+import { createRazorpayOrder } from "@/lib/razorpay"
+
+export const runtime = "nodejs" // ensure Node.js runtime
 
 export async function POST(request) {
   try {
-    const { amount, currency } = await request.json()
+    const { amount, currency, receipt } = await request.json()
 
-    console.log("[v0] Creating PayPal order:", { amount, currency })
+    if (!amount || !receipt) {
+      return NextResponse.json(
+        { success: false, error: "Amount and receipt are required" },
+        { status: 400 }
+      )
+    }
 
-    const order = await createPayPalOrder(amount, currency)
-
-    console.log("[v0] PayPal order created:", order)
+    const order = await createRazorpayOrder(amount, currency || "INR", receipt)
 
     return NextResponse.json({ success: true, order })
   } catch (error) {
-    console.error("PayPal order creation error:", error)
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+    console.error("[API] ❌ Razorpay order creation error:", error)
+    return NextResponse.json(
+      { success: false, error: error.message || "Order creation failed" },
+      { status: 500 }
+    )
   }
 }

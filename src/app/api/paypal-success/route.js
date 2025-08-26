@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { capturePayPalOrder } from "../../../lib/paypal"
+import { capturePayPalOrder } from "@/lib/paypal"
 
 export async function GET(request) {
   try {

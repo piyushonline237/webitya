@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { CreditCard, DollarSign, IndianRupee, CheckCircle } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
-import Footer from "@/components/FooterEl"
+import { getRazorpayKey } from "../actions/razorpay-actions"
 
 const predefinedServices = [
   { id: "web-development", name: "Web Development", priceINR: 25000, priceUSD: 300 },
@@ -31,6 +31,7 @@ export default function PayOnline() {
   const [errors, setErrors] = useState({})
   const [notification, setNotification] = useState("")
   const [razorpayLoaded, setRazorpayLoaded] = useState(false)
+  const [razorpayKey, setRazorpayKey] = useState(null)
 
   const selectedService = useMemo(() => {
     return predefinedServices.find((service) => service.id === formData.selectedService) || null
@@ -72,6 +73,18 @@ export default function PayOnline() {
   }, [formData])
 
   useEffect(() => {
+    const loadRazorpayKey = async () => {
+      try {
+        const key = await getRazorpayKey()
+        setRazorpayKey(key)
+      } catch (error) {
+        console.error("Failed to load Razorpay key:", error)
+        setNotification("Payment system not configured")
+      }
+    }
+
+    loadRazorpayKey()
+
     const script = document.createElement("script")
     script.src = "https://checkout.razorpay.com/v1/checkout.js"
     script.onload = () => setRazorpayLoaded(true)
@@ -126,7 +139,7 @@ export default function PayOnline() {
       return
     }
 
-    if (formData.paymentMethod === "razorpay" && !razorpayLoaded) {
+    if (formData.paymentMethod === "razorpay" && (!razorpayLoaded || !razorpayKey)) {
       setNotification("Payment system loading, please wait")
       return
     }
@@ -147,6 +160,12 @@ export default function PayOnline() {
   }
 
   const handleRazorpayPayment = async () => {
+    if (!razorpayKey) {
+      setNotification("Payment system not configured. Please contact support.")
+      setIsLoading(false)
+      return
+    }
+
     const orderResponse = await fetch("/api/create-razorpay-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,7 +179,7 @@ export default function PayOnline() {
     const { order } = await orderResponse.json()
 
     const options = {
-      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_R6NNxjOWTpFlM1",
+      key: razorpayKey,
       amount: order.amount,
       currency: order.currency,
       name: "Webitya",
@@ -202,7 +221,6 @@ export default function PayOnline() {
             setNotification("Payment successful! Redirecting to receipt...")
             setIsLoading(false)
 
-            // Store payment details for receipt
             const receiptData = {
               payment_id: response.razorpay_payment_id,
               order_id: response.razorpay_order_id,
@@ -250,28 +268,77 @@ export default function PayOnline() {
   }
 
   const handlePayPalPayment = async () => {
-    const orderResponse = await fetch("/api/create-paypal-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    try {
+      console.log("[v0] Starting PayPal payment with:", {
         amount: currentPrice.amount,
         currency: currentPrice.currency,
-      }),
-    })
+      })
 
-    const { order } = await orderResponse.json()
+      const orderResponse = await fetch("/api/create-paypal-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: currentPrice.amount,
+          currency: currentPrice.currency,
+        }),
+      })
 
-    localStorage.setItem("paymentFormData", JSON.stringify(formData))
-    localStorage.setItem("paymentDetails", JSON.stringify(currentPrice))
+      console.log("[v0] PayPal order response status:", orderResponse.status)
 
-    setNotification("Redirecting to PayPal...")
-    setTimeout(() => {
-      window.location.href = order.links.find((link) => link.rel === "approve").href
-    }, 1000)
+      if (!orderResponse.ok) {
+        const errorText = await orderResponse.text()
+        console.error("[v0] PayPal order creation failed:", errorText)
+        throw new Error(`PayPal order creation failed: ${orderResponse.status}`)
+      }
+
+      const orderData = await orderResponse.json()
+      console.log("[v0] PayPal order data:", orderData)
+
+      if (!orderData.success || !orderData.order) {
+        throw new Error(orderData.error || "Failed to create PayPal order")
+      }
+
+      const { order } = orderData
+
+      const receiptData = {
+        payment_id: order.id,
+        order_id: order.id,
+        type: "service",
+        amount: currentPrice.amount,
+        currency: currentPrice.currency,
+        service: selectedService?.name || formData.customServiceName,
+        customerName: formData.name,
+        customerEmail: formData.email,
+        customerPhone: formData.phone,
+        paymentMethod: "PayPal",
+        timestamp: new Date().toISOString(),
+      }
+
+      localStorage.setItem("receiptData", JSON.stringify(receiptData))
+      localStorage.setItem("paymentFormData", JSON.stringify(formData))
+      localStorage.setItem("paymentDetails", JSON.stringify(currentPrice))
+
+      const approvalUrl = order.links?.find((link) => link.rel === "approve")?.href
+
+      if (!approvalUrl) {
+        console.error("[v0] No approval URL found in order:", order)
+        throw new Error("PayPal approval URL not found")
+      }
+
+      console.log("[v0] Redirecting to PayPal:", approvalUrl)
+      setNotification("Redirecting to PayPal...")
+
+      setTimeout(() => {
+        window.location.href = approvalUrl
+      }, 1000)
+    } catch (error) {
+      console.error("[v0] PayPal payment error:", error)
+      setNotification(`PayPal payment failed: ${error.message}`)
+      setIsLoading(false)
+    }
   }
 
   return (
- <>
     <div className="min-h-screen bg-gray-50 py-6 px-4">
       {notification && (
         <div className="fixed top-4 right-4 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
@@ -293,7 +360,6 @@ export default function PayOnline() {
             <div className="bg-white rounded-lg shadow border p-6">
               <h2 className="text-xl font-semibold text-gray-800 mb-6">Payment Details</h2>
 
-              {/* Personal Information */}
               <div className="mb-6">
                 <h3 className="text-lg font-medium text-gray-800 mb-4">Personal Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -339,7 +405,6 @@ export default function PayOnline() {
                 </div>
               </div>
 
-              {/* Service Selection */}
               <div className="mb-6">
                 <h3 className="text-lg font-medium text-gray-800 mb-4">Select Service</h3>
                 <select
@@ -404,7 +469,6 @@ export default function PayOnline() {
                 )}
               </div>
 
-              {/* Payment Method */}
               <div className="mb-6">
                 <h3 className="text-lg font-medium text-gray-800 mb-4">Payment Method</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -528,7 +592,5 @@ export default function PayOnline() {
         </div>
       </div>
     </div>
-    <Footer/>
- </>
   )
 }

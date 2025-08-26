@@ -5,7 +5,11 @@ export async function POST(request) {
   try {
     const { amount, currency } = await request.json()
 
+    console.log("[v0] Creating PayPal order:", { amount, currency })
+
     const order = await createPayPalOrder(amount, currency)
+
+    console.log("[v0] PayPal order created:", order)
 
     return NextResponse.json({ success: true, order })
   } catch (error) {
