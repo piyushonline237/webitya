@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { CreditCard, DollarSign, IndianRupee, CheckCircle } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
+import Footer from "@/components/FooterEl"
 
 const predefinedServices = [
   { id: "web-development", name: "Web Development", priceINR: 25000, priceUSD: 300 },
@@ -249,80 +250,28 @@ export default function PayOnline() {
   }
 
   const handlePayPalPayment = async () => {
-    try {
-      console.log("[v0] Starting PayPal payment with:", {
+    const orderResponse = await fetch("/api/create-paypal-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         amount: currentPrice.amount,
         currency: currentPrice.currency,
-      })
+      }),
+    })
 
-      const orderResponse = await fetch("/api/create-paypal-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: currentPrice.amount,
-          currency: currentPrice.currency,
-        }),
-      })
+    const { order } = await orderResponse.json()
 
-      console.log("[v0] PayPal order response status:", orderResponse.status)
+    localStorage.setItem("paymentFormData", JSON.stringify(formData))
+    localStorage.setItem("paymentDetails", JSON.stringify(currentPrice))
 
-      if (!orderResponse.ok) {
-        const errorText = await orderResponse.text()
-        console.error("[v0] PayPal order creation failed:", errorText)
-        throw new Error(`PayPal order creation failed: ${orderResponse.status}`)
-      }
-
-      const orderData = await orderResponse.json()
-      console.log("[v0] PayPal order data:", orderData)
-
-      if (!orderData.success || !orderData.order) {
-        throw new Error(orderData.error || "Failed to create PayPal order")
-      }
-
-      const { order } = orderData
-
-      // Store payment data for receipt generation
-      const receiptData = {
-        payment_id: order.id,
-        order_id: order.id,
-        type: "service",
-        amount: currentPrice.amount,
-        currency: currentPrice.currency,
-        service: selectedService?.name || formData.customServiceName,
-        customerName: formData.name,
-        customerEmail: formData.email,
-        customerPhone: formData.phone,
-        paymentMethod: "PayPal",
-        timestamp: new Date().toISOString(),
-      }
-
-      localStorage.setItem("receiptData", JSON.stringify(receiptData))
-      localStorage.setItem("paymentFormData", JSON.stringify(formData))
-      localStorage.setItem("paymentDetails", JSON.stringify(currentPrice))
-
-      // Find approval URL
-      const approvalUrl = order.links?.find((link) => link.rel === "approve")?.href
-
-      if (!approvalUrl) {
-        console.error("[v0] No approval URL found in order:", order)
-        throw new Error("PayPal approval URL not found")
-      }
-
-      console.log("[v0] Redirecting to PayPal:", approvalUrl)
-      setNotification("Redirecting to PayPal...")
-
-      // Redirect to PayPal
-      setTimeout(() => {
-        window.location.href = approvalUrl
-      }, 1000)
-    } catch (error) {
-      console.error("[v0] PayPal payment error:", error)
-      setNotification(`PayPal payment failed: ${error.message}`)
-      setIsLoading(false)
-    }
+    setNotification("Redirecting to PayPal...")
+    setTimeout(() => {
+      window.location.href = order.links.find((link) => link.rel === "approve").href
+    }, 1000)
   }
 
   return (
+ <>
     <div className="min-h-screen bg-gray-50 py-6 px-4">
       {notification && (
         <div className="fixed top-4 right-4 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
@@ -579,5 +528,7 @@ export default function PayOnline() {
         </div>
       </div>
     </div>
+    <Footer/>
+ </>
   )
 }
