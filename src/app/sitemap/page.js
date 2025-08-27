@@ -43,8 +43,8 @@ export default function SitemapPage() {
     { name: "Portfolio", path: "/portfolio" },
     { name: "Courses", path: "/courses" },
     { name: "Our Students", path: "/courses/all-students" },
-    { name: "Schedule Meeting", path: "/schedule-meeting" },
     { name: "Pay Online", path: "/pay-online" },
+    { name: "Schedule Meeting", path: "/schedule-meeting" },
     { name: "Blogs", path: "/blog" },
     { name: "Contact", path: "/contact-us" },
   ]
