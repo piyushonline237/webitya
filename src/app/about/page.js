@@ -1,129 +1,103 @@
-"use client";
+import AboutHeroSection from "@/components/AboutUsPage/AboutUsHeroSection"
+import TeamSection from "@/components/AboutUsPage/AboutTeamSection"
+import AboutInternsSection from "@/components/AboutUsPage/AboutOurInterns"
+import AboutUsCTA from "@/components/AboutUsPage/AboutUsCTA"
+import AboutVisionMissionSection from "@/components/AboutUsPage/AboutVisionMission"
+import Footer from "@/components/FooterEl"
+import AboutNavigation from "@/components/AboutUsPage/AboutNavigation"
 
-import { useState, useEffect } from "react";
-import AboutHeroSection from "@/components/AboutUsPage/AboutUsHeroSection";
-import TeamSection from "@/components/AboutUsPage/AboutTeamSection";
-import AboutInternsSection from "@/components/AboutUsPage/AboutOurInterns";
-import AboutUsCTA from "@/components/AboutUsPage/AboutUsCTA";
-import AboutVisionMissionSection from "@/components/AboutUsPage/AboutVisionMission";
+export const metadata = {
+  title: "About Webitya - Leading Digital Marketing Agency | Our Story & Team",
+  description:
+    "Learn about Webitya's journey, vision, and expert team. Discover how our digital marketing professionals help businesses grow online with innovative strategies and proven results.",
+  keywords: [
+    "about webitya",
+    "digital marketing agency",
+    "marketing team",
+    "company story",
+    "digital marketing experts",
+    "online marketing professionals",
+    "web development team",
+    "SEO specialists",
+    "PPC experts",
+    "social media marketing team",
+  ],
+  authors: [{ name: "Webitya Team" }],
+  creator: "Webitya",
+  publisher: "Webitya",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "About Webitya - Leading Digital Marketing Agency",
+    description:
+      "Meet the expert team behind Webitya's success. Learn about our vision, mission, and commitment to helping businesses thrive in the digital landscape.",
+    url: "https://webitya.com/about",
+    siteName: "Webitya",
+    images: [
+      {
+        url: "/about-webitya-team.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Webitya Digital Marketing Team",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Webitya - Leading Digital Marketing Agency",
+    description:
+      "Meet our expert digital marketing team and learn about Webitya's mission to help businesses succeed online.",
+    images: ["/about-webitya-team.jpg"],
+    creator: "@webitya",
+  },
+  alternates: {
+    canonical: "https://webitya.com/about",
+  },
+  other: {
+    "company:founded": "2020",
+    "company:industry": "Digital Marketing",
+    "company:employees": "50-100",
+    "company:location": "India",
+  },
+}
 
-// MUI components
-import Drawer from "@mui/material/Drawer";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import Footer from "@/components/FooterEl";
-
-const About = () => {
-  const [activeSection, setActiveSection] = useState("about");
-
-  const navLinks = [
-    { id: "about", label: "About Webitya" },
-    { id: "vision-mission", label: "Vision & Mission" },
-    { id: "team", label: "Meet the Team" },
-    { id: "interns", label: "Our Interns" },
-    { id: "cta", label: "Why Choose Us" },
-  ];
-
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      navLinks.forEach(({ id }) => {
-        const section = document.getElementById(id);
-        if (section) {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom >= 150) {
-            setActiveSection(id);
-          }
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const theme = useTheme();
-  const isLargeScreen = useMediaQuery(theme.breakpoints.up("lg"));
-
+export default function About() {
   return (
-    <div className="flex">
-      {/* Sidebar for large screens */}
-      {isLargeScreen && (
-        <Drawer
-          variant="permanent"
-          anchor="left"
-          sx={{
-            width: 170,
-            flexShrink: 0,
-            [`& .MuiDrawer-paper`]: {
-              width: 170,
-              top: 80,
-              height: "calc(100% - 80px)",
-              boxSizing: "border-box",
-              borderRight: "1px solid #e5e7eb",
-              backgroundColor: "#ffffff",
-            },
-          }}
-        >
-          <List sx={{ paddingY: 2 }}>
-            {navLinks.map(({ id, label }) => (
-              <ListItemButton
-                key={id}
-                onClick={() => scrollToSection(id)}
-                selected={activeSection === id}
-                sx={{
-                  borderRadius: 1,
-                  marginY: 0.5,
-                  transition: "all 0.3s",
-                  "&.Mui-selected": {
-                    backgroundColor: "#e0f2fe",
-                    color: "#2563eb",
-                  },
-                  "&:hover": {
-                    backgroundColor: "#f1f5f9",
-                  },
-                }}
-              >
-                <ListItemText
-                  primary={label}
-                  primaryTypographyProps={{ fontSize: 14, fontWeight: 500 }}
-                />
-              </ListItemButton>
-            ))}
-          </List>
-        </Drawer>
-      )}
+    <>
+      <div className="flex">
+        <AboutNavigation />
 
-      {/* Main content */}
-      <main className="w-full space-y-0">
-        <section id="about">
-          <AboutHeroSection />
-        </section>
-        <section id="vision-mission">
-          <AboutVisionMissionSection />
-        </section>
-        <section id="team">
-          <TeamSection />
-        </section>
-        <section id="interns">
-          <AboutInternsSection />
-        </section>
-        <section id="cta">
-          <AboutUsCTA />
-        </section>
-        <Footer/>
-      </main>
-    </div>
-  );
-};
-
-export default About;
+        {/* Main content */}
+        <main className="w-full space-y-0">
+          <section id="about">
+            <AboutHeroSection />
+          </section>
+          <section id="vision-mission">
+            <AboutVisionMissionSection />
+          </section>
+          <section id="team">
+            <TeamSection />
+          </section>
+          <section id="interns">
+            <AboutInternsSection />
+          </section>
+          <section id="cta">
+            <AboutUsCTA />
+          </section>
+          <Footer />
+        </main>
+      </div>
+    </>
+  )
+}
