@@ -21,9 +21,9 @@ const teamMembers = [
     description:
       "Visionary leader and founder of Webitya, passionate about driving innovation in digital marketing and web solutions.",
     image: "/teams/aditya1.jpg",
-    linkedin: "https://www.linkedin.com/in/aditya-kumar",
-    facebook: "https://www.facebook.com/aditya.kumar",
-    instagram: "https://www.instagram.com/aditya.kumar",
+    linkedin: "https://www.linkedin.com/in/aditya-webitya",
+    facebook: "https://www.facebook.com/webitya.in",
+    instagram: "https://www.instagram.com/webitya.in",
   },
   {
     name: "Raj Jaiswal",
@@ -45,66 +45,8 @@ const teamMembers = [
     facebook: "#",
     instagram: "#",
   },
-  {
-    name: "Deepak Gupta",
-    role: "Founder of San Innovation, Sr. Graphic & Video Editor",
-    description:
-      "Creative powerhouse leading multimedia content, visual storytelling and strategic branding.",
-    image: "/team.webp",
-    linkedin: "#",
-    facebook: "#",
-    instagram: "#",
-  },
-  {
-    name: "Sachin",
-    role: "Web Developer & Social Media Marketing Expert",
-    description:
-      "Blending the power of clean, high-performance web development with creative social media strategies to elevate brands and drive growth.",
-    image: "/team.webp",
-    linkedin: "#",
-    facebook: "#",
-    instagram: "#",
-  },  
-  {
-    name: "Surendra Kumar",
-    role: "Web Developers & Social Media Marketing Experts",
-    description:
-      "Tech experts building optimized websites and delivering impactful social media strategies for clients.",
-    image: "/team.webp",
-    linkedin: "#",
-    facebook: "#",
-    instagram: "#",
-  },
-  {
-    name: "Siya Sharma",
-    role: "Graphic Designer",
-    description:
-      "Passionate designer crafting visual assets that enhance user experience and brand identity.",
-    image: "/team.webp",
-    linkedin: "#",
-    facebook: "#",
-    instagram: "#",
-  },
-  {
-    name: "Rajnish Kumar",
-    role: "Influencer Campaign Strategist",
-    description:
-      "Expert in aligning influencer partnerships with brand objectives, ensuring smooth campaign execution and impactful results for clients.",
-    image: "/teams/rajnish-kumar.jpg",
-    linkedin: "https://linkedin.com/in/rajnish-kumar",
-    facebook: "https://facebook.com/rajnish.kumar",
-    instagram: "https://instagram.com/rajnishkumar",
-  },  
-  {
-    name: "Pratyush Kumar",
-    role: "Web Developer & Manager",
-    description:
-      "Efficiently managing web development projects and ensuring seamless execution from code to client satisfaction.",
-    image: "/pratyush.webp", // Replace with actual image path
-    linkedin: "https://linkedin.com/in/pratyush-kumar", // Replace with actual link
-    facebook: "https://facebook.com/pratyush.kumar",     // Replace with actual link
-    instagram: "https://instagram.com/pratyushkumar",    // Replace with actual link
-  }
+ 
+
 ];
 
 const MotionCard = motion(Card);
