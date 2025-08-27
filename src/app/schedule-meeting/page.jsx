@@ -178,7 +178,6 @@ export default function ScheduleMeeting() {
               }
 
               localStorage.setItem("receiptData", JSON.stringify(receiptData))
-              setIsLoading(false)
               window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=meeting&amount=50&currency=INR`
             } else {
               throw new Error(result.error || "Payment verification failed")
@@ -233,7 +232,6 @@ export default function ScheduleMeeting() {
 
       const approveLink = order.links?.find((link) => link.rel === "approve")
       if (approveLink) {
-        setIsLoading(false)
         window.location.href = approveLink.href
       } else {
         throw new Error("PayPal approval link not found")
