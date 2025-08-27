@@ -191,7 +191,6 @@ export default function PayOnline() {
           const result = await verifyResponse.json()
 
           if (result.success && result.verified) {
-            setNotification("Payment successful! Redirecting to receipt...")
             setIsLoading(false)
 
             const receiptData = {
@@ -210,9 +209,9 @@ export default function PayOnline() {
 
             localStorage.setItem("receiptData", JSON.stringify(receiptData))
 
-            setTimeout(() => {
-              window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${currentPrice.amount}&currency=${currentPrice.currency}`
-            }, 2000)
+            setNotification("Payment successful! Redirecting to receipt...")
+
+            window.location.href = `/receipt?payment_id=${response.razorpay_payment_id}&type=service&amount=${currentPrice.amount}&currency=${currentPrice.currency}`
           } else {
             throw new Error(result.error || "Payment verification failed")
           }
@@ -285,11 +284,10 @@ export default function PayOnline() {
         throw new Error("PayPal approval URL not found")
       }
 
+      setIsLoading(false)
       setNotification("Redirecting to PayPal...")
 
-      setTimeout(() => {
-        window.location.href = approvalUrl
-      }, 1000)
+      window.location.href = approvalUrl
     } catch (error) {
       setNotification(`PayPal payment failed: ${error.message}`)
       setIsLoading(false)
