@@ -1,138 +1,178 @@
-"use client";
+export const metadata = {
+  title: "Our Services - Digital Marketing & Web Development | Webitya",
+  description:
+    "Comprehensive digital marketing services including SEO, PPC, social media marketing, web development, and more. Transform your business with our expert solutions.",
+  keywords: [
+    "digital marketing services",
+    "SEO services",
+    "PPC advertising",
+    "social media marketing",
+    "web development",
+    "content marketing",
+    "email marketing",
+    "digital agency",
+    "online marketing",
+    "website design",
+  ],
+  authors: [{ name: "Webitya" }],
+  creator: "Webitya",
+  publisher: "Webitya",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Our Services - Digital Marketing & Web Development | Webitya",
+    description:
+      "Comprehensive digital marketing services including SEO, PPC, social media marketing, web development, and more. Transform your business with our expert solutions.",
+    url: "https://webitya.com/services",
+    siteName: "Webitya",
+    images: [
+      {
+        url: "/services-og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Webitya Digital Marketing Services",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Our Services - Digital Marketing & Web Development | Webitya",
+    description:
+      "Comprehensive digital marketing services including SEO, PPC, social media marketing, web development, and more. Transform your business with our expert solutions.",
+    images: ["/services-twitter-image.jpg"],
+    creator: "@webitya",
+  },
+  alternates: {
+    canonical: "https://webitya.com/services",
+  },
+  category: "Digital Marketing Services",
+}
 
-import { useState, useEffect } from "react";
-import Footer from "@/components/FooterEl";
 
-// Service page sections
-import ServicesCTA from "@/components/ServicePage/ServicesCTA";
-import ServicesHeroSection from "@/components/ServicePage/ServicesHeroSection";
-import ServicesListSection from "@/components/ServicePage/ServicesListSection";
-import ServicesProcessSection from "@/components/ServicePage/ServicesProcessSection";
-import ServicesTestimonials from "@/components/ServicePage/ServicesTestimonials";
+import Footer from "@/components/FooterEl"
+import ServicesCTA from "@/components/ServicePage/ServicesCTA"
+import ServicesHeroSection from "@/components/ServicePage/ServicesHeroSection"
+import ServicesListSection from "@/components/ServicePage/ServicesListSection"
+import ServicesNavigation from "@/components/ServicePage/ServicesNavigation"
+import ServiceProcessSection from "@/components/ServicePage/ServicesProcessSection"
+import ServicesTestimonials from "@/components/ServicePage/ServicesTestimonials"
+import Script from "next/script"
 
-// MUI
-import Drawer from "@mui/material/Drawer";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
-
-const ServicesPage = () => {
-  const [activeSection, setActiveSection] = useState("hero");
-
+export default function ServicesPage() {
   const navLinks = [
     { id: "hero", label: "Our Services" },
     { id: "list", label: "What We Offer" },
     { id: "process", label: "Our Process" },
     { id: "testimonials", label: "Testimonials" },
     { id: "cta", label: "Get Started" },
-  ];
+  ]
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      navLinks.forEach(({ id }) => {
-        const section = document.getElementById(id);
-        if (section) {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= 160 && rect.bottom >= 160) {
-            setActiveSection(id);
-          }
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const theme = useTheme();
-  const isLargeScreen = useMediaQuery(theme.breakpoints.up("lg"));
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Webitya",
+    url: "https://webitya.com",
+    logo: "https://webitya.com/logo.png",
+    description: "Leading digital marketing agency providing comprehensive online marketing solutions",
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "IN",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+91-9693245941",
+      contactType: "customer service",
+    },
+    sameAs: [
+      "https://facebook.com/webitya",
+      "https://twitter.com/webitya",
+      "https://linkedin.com/company/webitya",
+      "https://instagram.com/webitya",
+    ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Digital Marketing Services",
+      itemListElement: [
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "SEO Services",
+            description: "Search Engine Optimization to improve your website's visibility",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "PPC Advertising",
+            description: "Pay-per-click advertising campaigns for immediate results",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "Social Media Marketing",
+            description: "Comprehensive social media management and advertising",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "Web Development",
+            description: "Custom website development and design services",
+          },
+        },
+      ],
+    },
+  }
 
   return (
-    <div className="flex bg-[#f8fafc] text-[#1f2937]">
-      {/* Sidebar Navigation */}
-      {isLargeScreen && (
-        <Drawer
-          variant="permanent"
-          anchor="left"
-          sx={{
-            width: 160,
-            flexShrink: 0,
-            [`& .MuiDrawer-paper`]: {
-              width: 160,
-              top: 70,
-              height: "calc(100% - 80px)",
-              boxSizing: "border-box",
-              borderRight: "1px solid #e2e8f0",
-              backgroundColor: "#ffffff",
-              boxShadow: "1px 0 4px rgba(0,0,0,0.04)",
-            },
-          }}
-        >
-          <List sx={{ paddingY: 2 }}>
-            {navLinks.map(({ id, label }) => (
-              <ListItemButton
-                key={id}
-                onClick={() => scrollToSection(id)}
-                selected={activeSection === id}
-                sx={{
-                  borderRadius: "1px",
-                  marginY: 0.5,
-                  transition: "all 0.3s ease",
-                  paddingY: 1.3,
-                  paddingX: 2,
-                  "&.Mui-selected": {
-                    backgroundColor: "#e0f2fe",
-                    color: "#0284c7",
-                    fontWeight: 600,
-                  },
-                  "&:hover": {
-                    backgroundColor: "#f1f5f9",
-                  },
-                }}
-              >
-                <ListItemText
-                  primary={label}
-                  primaryTypographyProps={{
-                    fontSize: 15,
-                    fontWeight: 500,
-                  }}
-                />
-              </ListItemButton>
-            ))}
-          </List>
-        </Drawer>
-      )}
+    <>
+      <Script
+        id="services-structured-data"
+        type="application/ld+json"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData),
+        }}
+      />
 
-      {/* Main Content */}
-      <main className="w-full">
-        <section id="hero">
-          <ServicesHeroSection />
-        </section>
-        <section id="list">
-          <ServicesListSection />
-        </section>
-        <section id="process">
-          <ServicesProcessSection />
-        </section>
-        <section id="testimonials">
-          <ServicesTestimonials />
-        </section>
-        <section id="cta">
-          <ServicesCTA />
-        </section>
-        <Footer />
-      </main>
-    </div>
-  );
-};
+      <div className="flex bg-gray-50 text-gray-800 min-h-screen">
+        <ServicesNavigation navLinks={navLinks} />
 
-export default ServicesPage;
+        <main className="w-full">
+          <section id="hero" className="scroll-mt-20">
+            <ServicesHeroSection />
+          </section>
+          <section id="list" className="scroll-mt-20">
+            <ServicesListSection />
+          </section>
+          <section id="process" className="scroll-mt-20">
+            <ServiceProcessSection/>
+          </section>
+          <section id="testimonials" className="scroll-mt-20">
+            <ServicesTestimonials />
+          </section>
+          <section id="cta" className="scroll-mt-20">
+            <ServicesCTA />
+          </section>
+          <Footer />
+        </main>
+      </div>
+    </>
+  )
+}

@@ -5,6 +5,7 @@ import AboutUsCTA from "@/components/AboutUsPage/AboutUsCTA"
 import AboutVisionMissionSection from "@/components/AboutUsPage/AboutVisionMission"
 import Footer from "@/components/FooterEl"
 import AboutNavigation from "@/components/AboutUsPage/AboutNavigation"
+import Script from "next/script"
 
 export const metadata = {
   title: "About Webitya - Leading Digital Marketing Agency | Our Story & Team",
@@ -73,26 +74,66 @@ export const metadata = {
 }
 
 export default function About() {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    mainEntity: {
+      "@type": "Organization",
+      name: "Webitya",
+      url: "https://webitya.com",
+      logo: "https://webitya.com/logo.png",
+      foundingDate: "2020",
+      description:
+        "Leading digital marketing agency helping businesses grow online with innovative strategies and proven results.",
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "IN",
+      },
+      sameAs: ["https://twitter.com/webitya", "https://linkedin.com/company/webitya", "https://facebook.com/webitya"],
+      numberOfEmployees: {
+        "@type": "QuantitativeValue",
+        minValue: 50,
+        maxValue: 100,
+      },
+      knowsAbout: [
+        "Digital Marketing",
+        "SEO",
+        "PPC Advertising",
+        "Social Media Marketing",
+        "Web Development",
+        "Content Marketing",
+      ],
+    },
+  }
+
   return (
     <>
-      <div className="flex">
+      <Script
+        id="about-structured-data"
+        type="application/ld+json"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData),
+        }}
+      />
+
+      <div className="flex min-h-screen">
         <AboutNavigation />
 
-        {/* Main content */}
-        <main className="w-full space-y-0">
-          <section id="about">
+        <main className="w-full" role="main" aria-label="About Webitya content">
+          <section id="about" aria-labelledby="hero-heading">
             <AboutHeroSection />
           </section>
-          <section id="vision-mission">
+          <section id="vision-mission" aria-labelledby="vision-mission-heading">
             <AboutVisionMissionSection />
           </section>
-          <section id="team">
+          <section id="team" aria-labelledby="team-heading">
             <TeamSection />
           </section>
-          <section id="interns">
+          <section id="interns" aria-labelledby="interns-heading">
             <AboutInternsSection />
           </section>
-          <section id="cta">
+          <section id="cta" aria-labelledby="cta-heading">
             <AboutUsCTA />
           </section>
           <Footer />
