@@ -59,98 +59,9 @@ const Navbar = () => {
     { name: "Portfolio", path: "/portfolio" },
     { name: "Courses", path: "/courses" },
     { name: "Pay Online", path: "/pay-online" },
-       { name: "Blogs", path: "/blog" },
-    // { name: "Influencers", path: "/influencers" },
+    { name: "Blogs", path: "/blog" },
     { name: "Contact", path: "/contact-us" },
   ];
-
-  // Cars route
-  if (pathname.includes("/cars")) {
-    logoSrc = "/brand/logo-cars.png";
-    logoLink = "/cars";
-    bgColor = "black";
-    textColor = "white";
-    hoverTextColor = "#00ff7f";
-    ctaBgColor = "white";
-    ctaTextColor = "black";
-    ctaHoverBgColor = "#00ff7f";
-
-    menuLinks = [
-      { name: "Cars", path: "/cars" },
-      
-      
-    ];
-  }
-  // Zup Rides
-   if (pathname.includes("/zup-rides")) {
-    logoSrc = "https://res.cloudinary.com/dxqthnbx7/image/upload/v1744691965/Copy_of_WEBITYA_3_tl6gr3.png";
-    logoLink = "/zup-rides";
-    bgColor = "teal";
-    textColor = "white";
-    hoverTextColor = "#00ff7f";
-    ctaBgColor = "white";
-    ctaTextColor = "black";
-    ctaHoverBgColor = "#00ff7f";
-
-    menuLinks = [
-      { name: "Home", path: "/zup-rides" },
-      { name: "About", path: "/zup-rides/about" },
-      { name: "Vehicles", path: "/zup-rides/vehicles" },
-      { name: "Blogs", path: "/zup-rides/blogs" },
-      { name: "Contact Us", path: "/zup-rides/contact" },
-    ];
-  }
-  // Tour & Travells route
-  else if (pathname.includes("/tour&travells")) {
-    logoSrc =
-      "https://res.cloudinary.com/dxqthnbx7/image/upload/v1744691965/Copy_of_WEBITYA_3_tl6gr3.png";
-    logoLink = "/tour&travells";
-    bgColor = "#f8e4c0";
-    textColor = "black";
-    hoverTextColor = "#d2691e";
-
-    menuLinks = [
-      { name: "Pricing", path: "/tour&travells/char-dham-yatra#pricing" },
-      { name: "Hotels", path: "/tour&travells/char-dham-yatra#hotels" },
-      { name: "Cars", path: "/tour&travells/char-dham-yatra#cars" },
-    ];
-  }
-    // Webitya.com/news News
-else if (pathname.includes("/news")) {
-  logoSrc =
-    "https://res.cloudinary.com/dxqthnbx7/image/upload/v1745380966/Copy_of_WEBITYA_6_cndv73.webp";
-  logoLink = "/news";
-  bgColor = "#f4f6f8"; // light neutral grey-blue background
-  textColor = "#1a1a1a"; // dark readable text
-  hoverTextColor = "#0056b3"; // professional deep blue for hover
-
-  menuLinks = [
-    { name: "All News", path: "/news" },
-    { name: "Latest", path: "/news/latest" },
-    { name: "Technology", path: "/news/category/technology" },
-    { name: "Business", path: "/news/category/business" },
-    { name: "Sports", path: "/news/category/sports" },
-    { name: "Global", path: "/news/category/global" },
-  ];
-}
-
-  // Latest Tech News route
-  else if (pathname.includes("/latest-tech-news")) {
-    logoSrc =
-      "https://res.cloudinary.com/dxqthnbx7/image/upload/v1745380966/Copy_of_WEBITYA_6_cndv73.webp";
-    logoLink = "/latest-tech-news";
-    bgColor = "#f1f5f9";
-    textColor = "#1e293b";
-    hoverTextColor = "#0ea5e9";
-
-    menuLinks = [
-      { name: "Latest News", path: "/latest-tech-news" },
-      { name: "Tech Trends", path: "/latest-tech-news/trends" },
-      { name: "Gadgets", path: "/latest-tech-news/gadgets" },
-      { name: "AI Updates", path: "/latest-tech-news/ai-updates" },
-    ];
-  }
-
   return (
     <>
       <Slide appear={false} direction="down" in={!trigger || isSticky}>

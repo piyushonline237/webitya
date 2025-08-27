@@ -4,7 +4,13 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { X, BookOpen, Users, BookOpenIcon, BookMarked } from "lucide-react";
+import {
+  X,
+  BookOpen,
+  BookMarked,
+  CreditCard,
+  CalendarIcon,
+} from "lucide-react";
 import { School as SchoolIcon } from "@mui/icons-material";
 import {
   Box,
@@ -18,7 +24,6 @@ import {
 const DrawerEl = ({ isOpen, toggleMenu }) => {
   const pathname = usePathname();
 
-
   let navLinks = [
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
@@ -28,14 +33,14 @@ const DrawerEl = ({ isOpen, toggleMenu }) => {
   ];
 
   let highlightLinks = [
- {
-  name: "Blogs",
-  path: "/blog",
-  icon: <BookMarked size={16} />, // lucide-react icon, soft and modern
-  bg: "#e3f2fd",
-      hover: "#bbdefb",          // soft hover shade
-  iconColor: "#1976d2",       // muted indigo blue (less aggressive than #1565c0)
- },
+    {
+      name: "Blogs",
+      path: "/blog",
+      icon: <BookMarked size={16} />, // lucide-react icon
+      bg: "#e3f2fd",
+      hover: "#bbdefb",
+      iconColor: "#1976d2",
+    },
     {
       name: "Courses",
       path: "/courses",
@@ -45,113 +50,22 @@ const DrawerEl = ({ isOpen, toggleMenu }) => {
       iconColor: "#1976d2",
     },
     {
-      name: "Our Students",
-      path: "/courses/all-students",
-      icon: <SchoolIcon fontSize="small" />,
-      bg: "#e3f2fd",
-      hover: "#bbdefb",
-      iconColor: "#1565c0",
+      name: "Pay Online",
+      path: "/pay-online",
+      icon: <CreditCard size={18} />,
+      bg: "#e8f5e9",
+      hover: "#c8e6c9",
+      iconColor: "#2e7d32", // green shade
     },
- 
+    {
+      name: "Schedule Meeting",
+      path: "/schedule-meeting",
+      icon: <CalendarIcon size={18} />,
+      bg: "#fff8e1",
+      hover: "#ffecb3",
+      iconColor: "#f57c00", // orange shade
+    },
   ];
-
-
-
-    if ((pathname.includes("/zup-rides"))) {
-    navLinks = [
-      { name: "Home", path: `/zup-rides` },
-      { name: "About", path: `/zup-rides/about` },
-      { name: "Vehicles", path: `/zup-rides/vehicles` },
-      { name: "Blogs", path: `/zup-rides/blogs` },
-      { name: "Contact Us", path: `/zup-rides/contact` },
-    ];
-    highlightLinks = [
-      {
-        name: "Courses",
-        path: "/courses",
-        icon: <BookOpen size={18} />,
-        bg: "#e3f2fd",
-        hover: "#bbdefb",
-        iconColor: "#1976d2",
-      },
-    ];
-  }
-    // Webitya.com/News News
-    if ((pathname.includes("/news"))) {
-    navLinks = [
-    { name: "All News", path: "/news" },
-    { name: "Latest", path: "/news/latest" },
-    { name: "Technology", path: "/news/category/technology" },
-    { name: "Business", path: "/news/category/business" },
-    { name: "Sports", path: "/news/category/sports" },
-    { name: "Global", path: "/news/category/global" },
-    ];
-    highlightLinks = [
-      {
-        name: "Courses",
-        path: "/courses",
-        icon: <BookOpen size={18} />,
-        bg: "#e3f2fd",
-        hover: "#bbdefb",
-        iconColor: "#1976d2",
-      },
-    ];
-  }
-  // 🟨 Dynamic Yatra route logic
-  if ((pathname.includes("/tour&travells"))) {
-    navLinks = [
-      { name: "Pricing", path: `${pathname}#pricing` },
-      { name: "Hotels", path: `${pathname}#hotels` },
-      { name: "Cars", path: `${pathname}#cars` },
-    ];
-    highlightLinks = [
-      {
-        name: "Courses",
-        path: "/courses",
-        icon: <BookOpen size={18} />,
-        bg: "#e3f2fd",
-        hover: "#bbdefb",
-        iconColor: "#1976d2",
-      },
-    ];
-  }
-  // 🟨 Dynamic Latest Tech News logic
-  if ((pathname.includes("/latest-tech-news"))) {
-    navLinks = [
-      { name: "Latest News", path: `/latest-tech-news` },
-      { name: "Tech Trends", path: `/latest-tech-news/trends` },
-      { name: "Gadgets", path: `/latest-tech-news/gadgets` },
-      { name: "AI Updates", path: `/latest-tech-news/ai-updates` },
-    ];
-    highlightLinks = [
-      {
-        name: "Courses",
-        path: "/courses",
-        icon: <BookOpen size={18} />,
-        bg: "#e3f2fd",
-        hover: "#bbdefb",
-        iconColor: "#1976d2",
-      },
-    ];
-  }
-  // 🟩 Dynamic Cars route logic
-  if (pathname.includes("/cars")) {
-    navLinks = [
-      { name: "Ford", path: "/cars/ford" },
-      { name: "Jaguar", path: "/cars/jaguar" },
-      { name: "Audi", path: "/cars/audi" },
-    ];
-    highlightLinks = [
-      {
-        name: "Courses",
-        path: "/courses",
-        icon: <BookOpen size={18} />,
-        bg: "#e3f2fd",
-        hover: "#bbdefb",
-        iconColor: "#1976d2",
-      },
-    ];
-  }
 
   useEffect(() => {
     if (isOpen) {
