@@ -16,25 +16,25 @@ const interns = [
     name: "Rahul Sharma",
     role: "Web Development Intern",
     image: "/team.webp",
-    linkedin: "https://www.linkedin.com/in/rahul-sharma",
+    linkedin: "",
   },
   {
     name: "Sneha Verma",
     role: "Digital Marketing Intern",
     image: "/team.webp",
-    linkedin: "https://www.linkedin.com/in/sneha-verma",
+    linkedin: "",
   },
   {
     name: "Arjun Patel",
     role: "UI/UX Design Intern",
     image: "/team.webp",
-    linkedin: "https://www.linkedin.com/in/arjun-patel",
+    linkedin: "",
   },
   {
     name: "Priya Singh",
     role: "Content Writing Intern",
     image: "/team.webp",
-    linkedin: "https://www.linkedin.com/in/priya-singh",
+    linkedin: "",
   },
 ];
 
@@ -88,7 +88,7 @@ const AboutInternsSection = () => {
                 <Typography variant="body2" color="text.secondary">
                   {intern.role}
                 </Typography>
-                <Box mt={2}>
+                {/* <Box mt={2}>
                   <IconButton
                     href={intern.linkedin}
                     target="_blank"
@@ -104,7 +104,7 @@ const AboutInternsSection = () => {
                   >
                     <LinkedInIcon fontSize="medium" />
                   </IconButton>
-                </Box>
+                </Box> */}
               </CardContent>
             </Card>
           </Grid>
