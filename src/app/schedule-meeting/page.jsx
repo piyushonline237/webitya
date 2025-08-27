@@ -5,6 +5,7 @@ import Script from "next/script"
 import { CheckCircle, User, CalendarIcon, CreditCard, ArrowLeft, ArrowRight } from "lucide-react"
 import { FaPaypal } from "react-icons/fa"
 import { SiRazorpay } from "react-icons/si"
+import Footer from "@/components/FooterEl"
 
 const countries = [
   "United States",
@@ -600,6 +601,7 @@ export default function ScheduleMeeting() {
           </div>
         </div>
       </div>
+      <Footer/>
     </>
   )
 }
