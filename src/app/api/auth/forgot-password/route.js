@@ -20,10 +20,10 @@ export async function POST(request) {
     }
 
     // Generate reset token
-    const resetToken = generateToken(user._id)
-    const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000) // 1 hour
+    const resetToken = generateToken(user._id.toString())
+    const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000) // 1 hour expiry
 
-    // Save reset token
+    // Save reset token and expiry to user document
     await db.collection("users").updateOne(
       { email },
       {
@@ -31,17 +31,17 @@ export async function POST(request) {
           resetToken,
           resetTokenExpiry,
         },
-      },
+      }
     )
 
-    // Send reset email
+    // Send password reset email
     await sendPasswordResetEmail(email, resetToken, user.name)
 
     return NextResponse.json({
       message: "Password reset email sent successfully",
     })
   } catch (error) {
-    console.error("Forgot password error:", error)
+    console.error("Forgot Password Error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
