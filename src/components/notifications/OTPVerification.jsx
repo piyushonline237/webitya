@@ -1,103 +1,103 @@
-"use client"
-import { useState, useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { FiMail, FiRefreshCw } from "react-icons/fi"
+"use client";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FiMail, FiRefreshCw } from "react-icons/fi";
 
 export default function OTPVerification() {
-  const [otp, setOtp] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [resending, setResending] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState("")
-  const [timeLeft, setTimeLeft] = useState(600) // 10 minutes
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const email = searchParams.get("email")
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email");
 
   useEffect(() => {
     if (!email) {
-      router.push("/signup")
-      return
+      router.push("/signup");
+      return;
     }
 
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
-          clearInterval(timer)
-          return 0
+          clearInterval(timer);
+          return 0;
         }
-        return prev - 1
-      })
-    }, 1000)
+        return prev - 1;
+      });
+    }, 1000);
 
-    return () => clearInterval(timer)
-  }, [email, router])
+    return () => clearInterval(timer);
+  }, [email, router]);
 
   const formatTime = (seconds) => {
-    const minutes = Math.floor(seconds / 60)
-    const remainingSeconds = seconds % 60
-    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`
-  }
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
-    setSuccess("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess("");
 
     try {
       const response = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, otp }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok) {
-        setSuccess(data.message)
-        localStorage.setItem("token", data.token)
-        localStorage.setItem("user", JSON.stringify(data.user))
+        setSuccess(data.message);
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
 
         setTimeout(() => {
-          router.push("/dashboard")
-        }, 2000)
+          router.push("/dashboard");
+        }, 2000);
       } else {
-        setError(data.error)
+        setError(data.error);
       }
     } catch (error) {
-      setError("Something went wrong. Please try again.")
+      setError("Something went wrong. Please try again.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleResendOTP = async () => {
-    setResending(true)
-    setError("")
-    setSuccess("")
+    setResending(true);
+    setError("");
+    setSuccess("");
 
     try {
       const response = await fetch("/api/auth/resend-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok) {
-        setSuccess("New OTP sent to your email!")
-        setTimeLeft(600) // Reset timer
+        setSuccess("New OTP sent to your email!");
+        setTimeLeft(600); // Reset timer
       } else {
-        setError(data.error)
+        setError(data.error);
       }
     } catch (error) {
-      setError("Failed to resend OTP. Please try again.")
+      setError("Failed to resend OTP. Please try again.");
     } finally {
-      setResending(false)
+      setResending(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -113,10 +113,16 @@ export default function OTPVerification() {
         </div>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">{error}</div>}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
+              {error}
+            </div>
+          )}
 
           {success && (
-            <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-md">{success}</div>
+            <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-md">
+              {success}
+            </div>
           )}
 
           <div>
@@ -179,5 +185,5 @@ export default function OTPVerification() {
         </form>
       </div>
     </div>
-  )
+  );
 }

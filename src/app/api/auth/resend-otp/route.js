@@ -1,44 +1,40 @@
 import { NextResponse } from "next/server"
-import { clientPromise } from "@/lib/mongodb"
+import clientPromise from "@/lib/mongodb"   // ✅ default import
 import { generateOTP } from "@/lib/auth"
 import { sendOTPEmail } from "@/lib/nodemailer"
 
 export async function POST(request) {
   try {
-    console.log("[v0] Resend OTP request received")
+    console.log("[resend-otp] Request received")
 
     const { email } = await request.json()
 
     if (!email) {
-      console.log("[v0] No email provided")
+      console.log("[resend-otp] No email provided")
       return NextResponse.json({ error: "Email is required" }, { status: 400 })
     }
 
-    console.log("[v0] Connecting to MongoDB...")
     const client = await clientPromise
     const db = client.db("webitya_lms")
 
-    // Check if user exists and is not verified
-    console.log("[v0] Checking user existence...")
+    // ✅ Find user
     const user = await db.collection("users").findOne({ email })
 
     if (!user) {
-      console.log("[v0] User not found")
+      console.log("[resend-otp] User not found")
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
     if (user.isVerified) {
-      console.log("[v0] User already verified")
+      console.log("[resend-otp] User already verified")
       return NextResponse.json({ error: "Email already verified" }, { status: 400 })
     }
 
-    // Generate new OTP
-    console.log("[v0] Generating new OTP...")
+    // ✅ Generate new OTP
     const otp = generateOTP()
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000) // 10 min
 
-    // Update user with new OTP
-    console.log("[v0] Updating user with new OTP...")
+    // ✅ Update user
     await db.collection("users").updateOne(
       { email },
       {
@@ -50,17 +46,16 @@ export async function POST(request) {
       },
     )
 
-    // Send OTP email
-    console.log("[v0] Sending OTP email...")
+    // ✅ Send email
     await sendOTPEmail(email, otp, user.name)
 
-    console.log("[v0] OTP resent successfully")
+    console.log("[resend-otp] OTP resent successfully")
     return NextResponse.json({
       message: "New OTP sent successfully",
       success: true,
     })
   } catch (error) {
-    console.error("[v0] Resend OTP error:", error)
+    console.error("[resend-otp] Error:", error)
     return NextResponse.json({ error: "Failed to resend OTP. Please try again." }, { status: 500 })
   }
 }

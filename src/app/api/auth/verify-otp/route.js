@@ -35,7 +35,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "OTP has expired. Please request a new code." }, { status: 400 })
     }
 
-    // Update user as verified
+    // ✅ Update user as verified
     await db.collection("users").updateOne(
       { email },
       {
@@ -48,10 +48,9 @@ export async function POST(request) {
       await sendWelcomeEmail(email, user.name)
     } catch (emailError) {
       console.log("Welcome email failed to send:", emailError.message)
-      // Continue with verification even if email fails
     }
 
-    // Generate token
+    // ✅ Generate JWT token
     const token = generateToken(user._id)
 
     return NextResponse.json({
