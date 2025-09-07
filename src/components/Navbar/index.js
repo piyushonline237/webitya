@@ -1,8 +1,8 @@
-"use client";
+"use client"
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   AppBar,
   Toolbar,
@@ -13,46 +13,46 @@ import {
   useMediaQuery,
   Slide,
   useScrollTrigger,
-} from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import DrawerEl from "../DrawerEl";
+} from "@mui/material"
+import MenuIcon from "@mui/icons-material/Menu"
+import DrawerEl from "../DrawerEl"
 
 const Navbar = () => {
-  const pathname = usePathname();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const pathname = usePathname()
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"))
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isSticky, setIsSticky] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [isSticky, setIsSticky] = useState(false)
 
   const toggleDrawer = (open) => () => {
-    setDrawerOpen(open);
-  };
+    setDrawerOpen(open)
+  }
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsSticky(window.scrollY > 100);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+      setIsSticky(window.scrollY > 100)
+    }
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   const trigger = useScrollTrigger({
     disableHysteresis: true,
     threshold: 100,
-  });
+  })
 
   // Default values
-  let logoSrc = "/brand/logo1.png";
-  let logoLink = "/";
-  let bgColor = "rgba(255, 255, 255, 0.9)";
-  let textColor = "black";
-  let hoverTextColor = "black";
-  let ctaBgColor = "black";
-  let ctaTextColor = "white";
-  let ctaHoverBgColor = "#1a1a1a";
+  const logoSrc = "/brand/logo1.png"
+  const logoLink = "/"
+  const bgColor = "rgba(255, 255, 255, 0.9)"
+  const textColor = "black"
+  const hoverTextColor = "black"
+  const ctaBgColor = "black"
+  const ctaTextColor = "white"
+  const ctaHoverBgColor = "#1a1a1a"
 
-  let menuLinks = [
+  const menuLinks = [
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
@@ -61,7 +61,7 @@ const Navbar = () => {
     { name: "Pay Online", path: "/pay-online" },
     { name: "Blogs", path: "/blog" },
     { name: "Contact", path: "/contact-us" },
-  ];
+  ]
   return (
     <>
       <Slide appear={false} direction="down" in={!trigger || isSticky}>
@@ -73,16 +73,18 @@ const Navbar = () => {
             backdropFilter: "blur(6px)",
             color: textColor,
             transition: "all 0.3s ease-in-out",
-            boxShadow: isSticky
-              ? "0 2px 10px rgba(0,0,0,0.1)"
-              : "0 2px 10px rgba(0,0,0,0.1)",
+            boxShadow: isSticky ? "0 2px 10px rgba(0,0,0,0.1)" : "0 2px 10px rgba(0,0,0,0.1)",
             zIndex: (theme) => theme.zIndex.modal + 1,
           }}
         >
           <Toolbar sx={{ justifyContent: "space-between", px: { xs: 2, sm: 3 } }}>
             {/* Logo */}
             <Link href={logoLink} passHref>
-              <img src={logoSrc} alt="WEBITYA Logo" style={{ width: "160px", cursor: "pointer" }} />
+              <img
+                src={logoSrc || "/placeholder.svg"}
+                alt="WEBITYA Logo"
+                style={{ width: "160px", cursor: "pointer" }}
+              />
             </Link>
 
             {/* Desktop Menu */}
@@ -134,11 +136,7 @@ const Navbar = () => {
 
             {/* Mobile Menu Icon */}
             {isMobile && (
-              <IconButton
-                onClick={toggleDrawer(true)}
-                sx={{ color: textColor }}
-                aria-label="menu"
-              >
+              <IconButton onClick={toggleDrawer(true)} sx={{ color: textColor }} aria-label="menu">
                 <MenuIcon fontSize="large" />
               </IconButton>
             )}
@@ -149,7 +147,7 @@ const Navbar = () => {
       {/* Mobile Drawer */}
       <DrawerEl isOpen={drawerOpen} toggleMenu={() => setDrawerOpen(false)} />
     </>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar
